@@ -59,7 +59,7 @@ function Phone() {
   const theme = useResolvedTheme(s.theme);
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
-    document.querySelector('meta[name=theme-color]')?.setAttribute('content', theme === 'dark' ? '#000000' : '#F2F2F7');
+    document.querySelector('meta[name=theme-color]')?.setAttribute('content', theme === 'dark' ? '#10140F' : '#F2F2EA');
   }, [theme]);
   const stack = s.stacks[s.tab];
   const top = stack[stack.length - 1];

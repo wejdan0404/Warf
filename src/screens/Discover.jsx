@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { challengeProgress, useApp } from '../store.jsx';
 import { CHALLENGE, PLACES, RECIPES, SLOGAN, productForRecipe, recommend, sar } from '../data.js';
 import { cupsText, defaultCfg, peopleText, scale } from '../brew.js';
-import { BackButton, Btn, BottomBar, Empty, Stars, Glass, LargeTitle, Photo, Pills, Row, SearchField, SectionHead, Segmented, StatusBar, StepText, Stepper, Toolbar } from '../ui.jsx';
+import { BackButton, Btn, BottomBar, Empty, Stars, Glass, Logo, LargeTitle, Photo, Pills, Row, SearchField, SectionHead, Segmented, StatusBar, StepText, Stepper, Toolbar } from '../ui.jsx';
 import Icon from '../Icon.jsx';
 
 const today = () => new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date());
@@ -18,7 +18,7 @@ export function Home() {
     <div className="screen">
       <StatusBar />
       <div className="content">
-        <Toolbar start={<><Glass icon="bell" label="الإشعارات" onClick={() => push('notifications')} /><Glass icon="search" label="بحث" onClick={() => push('search')} /></>} />
+        <Toolbar start={<><Glass icon="bell" label="الإشعارات" onClick={() => push('notifications')} /><Glass icon="search" label="بحث" onClick={() => push('search')} /></>} end={<Logo height={26} />} />
         <LargeTitle title="اليوم" eyebrow={today()} />
         <p className="slogan-line" data-p="5 · تأطير الشعار"><Icon name="leaf" size={15} /> {SLOGAN}</p>
         <nav className="services" data-p="7 · المسار المركزي" aria-label="خدمات ورف">
@@ -81,7 +81,7 @@ export function Home() {
           <Icon name="chev" size={18} className="muted" />
         </button>
 
-        <SectionHead title="أماكن تزورها" action="عرض الكل" onAction={() => push('places')} />
+        <SectionHead title="أماكن تزورها!" action="عرض الكل" onAction={() => push('places')} />
         <div className="h-scroll" data-p="8 · التأطير بالقيمة">
           {PLACES.map((pl) => (
             <button key={pl.id} className="place-card" onClick={() => push('place', { id: pl.id })}>
@@ -190,12 +190,8 @@ export function RecipeDetail({ id }) {
           {r.rating && <span className="rating" data-p="11 · التحقق الاجتماعي"><Stars value={r.rating} /><small>{r.rating} · جرّبها {r.tries.toLocaleString('en')} شخص</small></span>}
         </header>
         {r.story && <blockquote className="story" data-p="9 · السرد القصصي"><Icon name="bubble" size={16} /><p>{r.story}<cite>— {r.author}</cite></p></blockquote>}
-        <div className="stats">
-          <div><small>الوقت</small><strong>{r.minutes} د</strong></div>
-          <div><small>الحرارة</small><strong>{r.temp}°</strong></div>
-          <div><small>الصعوبة</small><strong>{r.level}</strong></div>
-        </div>
-        <Segmented label="محتوى الوصفة" items={['المكونات', 'الخطوات', 'الفيديو']} value={tab} onChange={setTab} />
+        <p className="info-pill"><span>{r.minutes} د</span><span>{r.temp}°</span><span>{r.level}</span></p>
+        <Segmented tabs label="محتوى الوصفة" items={['المكونات', 'الخطوات', 'الفيديو']} value={tab} onChange={setTab} />
         {tab !== 'الفيديو' && (
           <div className="serves-row">
             <span><Icon name="people" size={18} /> الكمية لـ<b>{peopleText(people)}</b><small>{cupsText(people)}</small></span>
@@ -244,7 +240,7 @@ export function Saved() {
       <div className="content">
         <Toolbar end={<BackButton />} />
         <LargeTitle title="المحفوظات" />
-        <Segmented label="المحفوظات والإعجابات" items={['المحفوظات', 'الإعجابات']} value={tab} onChange={setTab} />
+        <Segmented tabs label="المحفوظات والإعجابات" items={['المحفوظات', 'الإعجابات']} value={tab} onChange={setTab} />
         {tab === 'المحفوظات' ? (
           list.length ? (
             <div className="grid" data-p="26 · الالتزام">{list.map((r) => <RecipeCard key={r.id} r={r} saved onSave={() => d({ type: 'save', id: r.id })} onOpen={() => push('recipe', { id: r.id })} />)}</div>
@@ -270,7 +266,7 @@ function Countdown() {
   const end = new Date(now); end.setHours(24, 0, 0, 0);
   const left = Math.max(0, Math.floor((end - now) / 1000));
   const hh = String(Math.floor(left / 3600)).padStart(2, '0'), mm = String(Math.floor((left % 3600) / 60)).padStart(2, '0'), ss = String(left % 60).padStart(2, '0');
-  return <>وصفة اليوم · تتغيّر بعد <b className="num" dir="ltr">{hh}:{mm}:{ss}</b></>;
+  return <>وصفة اليوم! · تتغيّر بعد <b className="num" dir="ltr">{hh}:{mm}:{ss}</b></>;
 }
 
 export function Places() {

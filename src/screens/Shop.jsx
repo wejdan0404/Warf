@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { totals, useApp } from '../store.jsx';
 import { CITIES, ORDER_STAGES, PRODUCTS, PROMO, REVIEWS, STAGE_MS, STAR_DIST, STORE_CATS, findRecipe, img, productById, sar, stageOf } from '../data.js';
-import { BackButton, Btn, BottomBar, Empty, Glass, Group, LargeTitle, Photo, Pills, Row, SearchField, SectionHead, Segmented, Sheet, StarInput, Stars, StatusBar, Stepper, Toolbar } from '../ui.jsx';
+import { SlideToPay, BackButton, Btn, BottomBar, Empty, Glass, Group, LargeTitle, Photo, Pills, Row, SearchField, SectionHead, Segmented, Sheet, StarInput, Stars, StatusBar, Stepper, Toolbar } from '../ui.jsx';
 import Icon from '../Icon.jsx';
 
 function CartButton() {
@@ -80,7 +80,7 @@ export function Product({ id }) {
           <span data-p="18 · التحقق الاجتماعي"><Icon name="people" size={15} /> طلبه {p.weekly} شخص هذا الأسبوع</span>
           {p.stock <= 5 && <span className="low" data-p="21 · التأطير بالخسارة"><Icon name="clock" size={15} /> باقي {p.stock} فقط</span>}
         </div>
-        <Segmented label="معلومات المنتج" items={tabs} value={tab} onChange={setTab} />
+        <Segmented tabs label="معلومات المنتج" items={tabs} value={tab} onChange={setTab} />
         {tab === 'الوصف' && (
           <>
             <p className="body-text">{p.desc}</p>
@@ -211,9 +211,7 @@ export function Checkout() {
         <Summary t={t} />
       </div>
       <BottomBar>
-        {pay === 'apple'
-          ? <button className="btn btn-lg block btn-black" onClick={place} disabled={busy}><span>{busy ? 'جارٍ الدفع…' : `ادفع ${sar(t.total)} باستخدام Apple Pay`}</span></button>
-          : <Btn block onClick={place} disabled={busy}>{busy ? 'جارٍ الطلب…' : `تأكيد الطلب · ${sar(t.total)}`}</Btn>}
+        <SlideToPay key={pay} label={pay === 'cod' ? `اسحب لتأكيد الطلب · ${sar(t.total)}` : `اسحب للدفع · ${sar(t.total)}`} onDone={place} disabled={busy} />
       </BottomBar>
     </div>
   );

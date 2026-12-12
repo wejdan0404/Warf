@@ -1,3 +1,4 @@
+import { useRef, useState } from 'react';
 import Icon from './Icon.jsx';
 import { useApp } from './store.jsx';
 
@@ -31,9 +32,9 @@ export function Btn({ children, kind = 'filled', size = 'lg', onClick, block, di
   );
 }
 
-export function Segmented({ items, value, onChange, label }) {
+export function Segmented({ items, value, onChange, label, tabs }) {
   return (
-    <div className="segmented" role="tablist" aria-label={label}>
+    <div className={tabs ? 'text-tabs' : 'segmented'} role="tablist" aria-label={label}>
       {items.map((it) => (
         <button key={it} role="tab" aria-selected={it === value} className={it === value ? 'on' : ''} onClick={() => onChange(it)}>
           {it}
@@ -218,4 +219,35 @@ export function Choice({ icon, title, sub, on, onClick }) {
 // Renders a scaled step: amounts are highlighted.
 export function StepText({ parts, as: Tag = 'span' }) {
   return <Tag>{parts.map((p, i) => (p.amt ? <b key={i} className="amt">{p.s}</b> : <span key={i}>{p.s}</span>))}</Tag>;
+}
+
+export function Logo({ height = 28, className = '' }) {
+  return <span className={`logo ${className}`} role="img" aria-label="ورف" style={{ height, width: height * 2.66 }} />;
+}
+
+// Signature interaction from the 2024 design: drag the knob to pay.
+export function SlideToPay({ label, onDone, disabled }) {
+  const [x, setX] = useState(0);
+  const [done, setDone] = useState(false);
+  const track = useRef(null);
+  const start = useRef(null);
+  const max = () => (track.current ? track.current.clientWidth - 64 : 240);
+  const finish = () => { setDone(true); setX(max()); navigator.vibrate?.(30); onDone(); };
+  const down = (e) => { if (disabled || done) return; start.current = e.clientX; e.currentTarget.setPointerCapture(e.pointerId); };
+  const move = (e) => { if (start.current == null) return; setX(Math.max(0, Math.min(max(), start.current - e.clientX))); };
+  const up = () => { if (start.current == null) return; start.current = null; if (x > max() * 0.85) finish(); else setX(0); };
+  return (
+    <div className={`slide-pay ${done ? 'done' : ''} ${start.current != null ? 'drag' : ''}`} ref={track} aria-disabled={disabled}>
+      <span className="sp-label" style={{ opacity: 1 - x / (max() || 1) }}>{done ? 'جارٍ الدفع…' : label}</span>
+      <button
+        className="sp-knob"
+        style={{ transform: `translateX(${-x}px)` }}
+        onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
+        onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && !done && finish()}
+        aria-label={`${label}. اسحب لليسار أو اضغط Enter`}
+      >
+        {done ? <Icon name="check" size={22} /> : <span className="sp-chev"><Icon name="chev" size={24} /></span>}
+      </button>
+    </div>
+  );
 }

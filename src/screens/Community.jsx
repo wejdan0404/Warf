@@ -28,7 +28,7 @@ export function Community() {
           </span>
           <span className="cc-go">{ch.joined ? 'تابِع' : 'شارك'}</span>
         </button>
-        <Segmented label="المنشورات" items={['لك', 'أتابعهم']} value={tab} onChange={setTab} />
+        <Segmented tabs label="المنشورات" items={['لك', 'أتابعهم']} value={tab} onChange={setTab} />
         {list.length ? list.map((p) => {
           const liked = s.liked.includes(p.id);
           const rec = p.recipe && recipe(p.recipe);

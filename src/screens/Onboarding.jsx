@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useApp } from '../store.jsx';
-import { Btn, Glass, StatusBar } from '../ui.jsx';
+import { Btn, Glass, Logo, StatusBar } from '../ui.jsx';
 import Icon from '../Icon.jsx';
 import { TasteQuiz } from './Taste.jsx';
 
@@ -25,7 +25,7 @@ export function Onboarding() {
         <img src={`${B}img/${s.img}.jpg`} alt="" />
       </div>
       <div className="ob-content">
-        <p className="brand" data-p="5 · تأطير الشعار">ورف <span className="slogan">· الشاي إكسير الحياة</span></p>
+        <p className="brand" data-p="5 · تأطير الشعار"><Logo height={34} /><span className="slogan">الشاي إكسير الحياة</span></p>
         <h1 key={'t' + i} className="fade-up">{s.title}</h1>
         <p className="ob-text fade-up" key={'p' + i}>{s.text}</p>
         <div className="dots" role="tablist" aria-label="الصفحات" data-p="1 · الالتزام والاتساق">

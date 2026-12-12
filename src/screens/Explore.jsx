@@ -92,7 +92,7 @@ export function UserProfile({ name }) {
           </div>
           <Btn kind={following ? 'gray' : 'filled'} block onClick={() => d({ type: 'follow', name })}>{following ? 'متابَع ✓' : 'متابعة'}</Btn>
         </div>
-        <Segmented label="محتوى العضو" items={['المنشورات', 'الوصفات']} value={tab} onChange={setTab} />
+        <Segmented tabs label="محتوى العضو" items={['المنشورات', 'الوصفات']} value={tab} onChange={setTab} />
         {tab === 'المنشورات' ? (
           posts.length ? (
             <div className="photo-grid">{posts.map((p) => <button key={p.id} onClick={() => sheet({ name: 'comments', id: p.id })} aria-label={p.text}><img src={p.photo} alt="" />{p.challenge && <span className="pg-tag"><Icon name="trophy" size={12} /></span>}</button>)}</div>
