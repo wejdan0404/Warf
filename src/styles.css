@@ -830,3 +830,73 @@ button.post-who { text-align: right; }
 .slide-pay.done .sp-knob { background: var(--sage); color: #fff; }
 .slide-pay[aria-disabled='true'] { opacity: 0.85; }
 @keyframes nudge { 0%, 60%, 100% { transform: translateX(0); } 30% { transform: translateX(-5px); } }
+
+/* =========== Pure white surfaces (Refactoring UI pass) ===========
+   On white, separation comes from spacing, a hairline border and a
+   very soft shadow, not from background colour. */
+:root {
+  --bg: #ffffff;
+  --bg-2: #ffffff;
+  --g-bg: #ffffff;
+  --g-bg-2: #ffffff;
+  --f3: rgba(67, 87, 57, 0.06);
+  --f2: rgba(67, 87, 57, 0.1);
+  --hair: rgba(67, 87, 57, 0.12);
+  --card-shadow: 0 1px 2px rgba(67, 87, 57, 0.06), 0 6px 18px rgba(67, 87, 57, 0.06);
+  --glass: rgba(255, 255, 255, 0.86);
+  --desk: #e9ede4;
+}
+[data-theme='dark'] { --hair: rgba(242, 242, 234, 0.1); }
+:root:not([data-theme='dark']) .card, :root:not([data-theme='dark']) .group, :root:not([data-theme='dark']) .post,
+:root:not([data-theme='dark']) .continue-card, :root:not([data-theme='dark']) .choice:not(.on), :root:not([data-theme='dark']) .add-chip:not(.on),
+:root:not([data-theme='dark']) .facts div, :root:not([data-theme='dark']) .bdg, :root:not([data-theme='dark']) .quiz-opt:not(.on),
+:root:not([data-theme='dark']) .review, :root:not([data-theme='dark']) .rv-summary, :root:not([data-theme='dark']) .serves-row,
+:root:not([data-theme='dark']) .search, :root:not([data-theme='dark']) .pill:not(.on), :root:not([data-theme='dark']) .services button span,
+:root:not([data-theme='dark']) .timeline, :root:not([data-theme='dark']) .blend-cta, :root:not([data-theme='dark']) .track-card {
+  border: 1px solid var(--hair);
+}
+.pill:not(.on) { box-shadow: none; }
+.search { box-shadow: none; background: var(--f3); border-color: transparent !important; }
+.segmented { background: var(--f3); }
+.segmented button.on { box-shadow: 0 1px 4px rgba(67, 87, 57, 0.18); }
+:root:not([data-theme='dark']) .segmented button.on { background: #fff; }
+.statusbar, .bg-plain .statusbar { background: rgba(255, 255, 255, 0.9); }
+.content-sheet { box-shadow: 0 -8px 24px rgba(67, 87, 57, 0.06); }
+.story { background: var(--f3); box-shadow: none; }
+.checklist, .content-sheet .group { box-shadow: none; }
+.sheet { background: #fff; }
+[data-theme='dark'] .sheet { background: var(--g-bg); }
+.composer { background: inherit; }
+.tabbar { border: 1px solid var(--hair); }
+.bottom-bar { border: 1px solid var(--hair); }
+
+/* Hierarchy: more air between sections, quieter secondary text */
+.content { gap: 22px; }
+.section-head { margin-top: 10px; }
+.row-sub, .rc-text small, .pick small, .mini-post small, .cl-main small, .lr-main small { color: var(--l2); }
+.price { font-size: 26px; color: var(--accent); }
+
+/* ===== Fonts: Thmanyah (same as Khuzama and Siraj) — free for commercial use in apps and websites per its license ===== */
+@font-face { font-family: 'Thmanyah Serif Display'; src: url('/fonts/thmanyah-serifdisplay-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Thmanyah Serif Display'; src: url('/fonts/thmanyah-serifdisplay-Medium.woff2') format('woff2'); font-weight: 500 600; font-display: swap; }
+@font-face { font-family: 'Thmanyah Serif Display'; src: url('/fonts/thmanyah-serifdisplay-Bold.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+@font-face { font-family: 'Thmanyah Serif Text'; src: url('/fonts/thmanyah-seriftext-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Thmanyah Serif Text'; src: url('/fonts/thmanyah-seriftext-Medium.woff2') format('woff2'); font-weight: 500 600; font-display: swap; }
+@font-face { font-family: 'Thmanyah Serif Text'; src: url('/fonts/thmanyah-seriftext-Bold.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+:root {
+  --font: 'Thmanyah Serif Text', 'IBM Plex Sans Arabic', system-ui, serif;
+  --display: 'Thmanyah Serif Display', 'Thmanyah Serif Text', serif;
+  --num: 'Thmanyah Serif Display', 'Thmanyah Serif Text', serif;
+}
+.large-title h1 { font-size: 36px; line-height: 48px; }
+.section-head h2, .h2 { font-size: 23px; line-height: 32px; }
+.dt-head h1 { font-size: 30px; line-height: 40px; }
+.today-cap strong { font-size: 28px; line-height: 38px; }
+.ob-content h1 { font-size: 34px; line-height: 46px; }
+.brew-text h1 { font-size: 28px; line-height: 42px; }
+.rc-text strong, .pc-open strong, .pick strong, .place-card strong { font-size: 17px; line-height: 24px; }
+.mini-post strong, .cl-main strong, .lr-main strong, .res-row strong { font-size: 16px; }
+.tb-title, .sheet-nav h2 { font-size: 18px; }
+.text-tabs button { font-size: 18px; }
+.sp-label { font-size: 19px; }
+.brand .slogan { font-size: 17px; }
