@@ -902,3 +902,10 @@ button.post-who { text-align: right; }
 .text-tabs button { font-size: 18px; }
 .sp-label { font-size: 19px; }
 .brand .slogan { font-size: 17px; }
+
+/* Onboarding: flow layout so short screens (iPhone SE, embeds) never overlap */
+.onboarding { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+.onboarding .ob-hero { position: relative; inset: auto; flex: 1 1 auto; min-height: 200px; height: auto; }
+.onboarding .ob-content { position: relative; top: auto; margin-top: -72px; z-index: 1; padding-bottom: 12px; }
+.onboarding .ob-actions { position: relative; left: auto; right: auto; bottom: auto; padding: 8px 24px 38px; }
+@media (max-height: 760px) { .ob-content h1 { font-size: 28px; line-height: 38px; } .ob-text { font-size: 15px; line-height: 23px; } }
