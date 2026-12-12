@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react';
 import { challengeProgress, useApp } from '../store.jsx';
-import { CHALLENGE, PRODUCTS, RECIPES, productForRecipe, recommend, sar } from '../data.js';
+import { CHALLENGE, RECIPES, productForRecipe, recommend, sar } from '../data.js';
 import { cupsText, defaultCfg, peopleText, scale } from '../brew.js';
-import { BackButton, Btn, BottomBar, Chip, Empty, Glass, LargeTitle, Photo, Pills, SearchField, SectionHead, Segmented, StatusBar, StepText, Stepper, Toolbar } from '../ui.jsx';
+import { BackButton, Btn, BottomBar, Empty, Glass, LargeTitle, Photo, Pills, SearchField, SectionHead, Segmented, StatusBar, StepText, Stepper, Toolbar } from '../ui.jsx';
 import Icon from '../Icon.jsx';
 
 const today = () => new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date());
@@ -11,7 +11,8 @@ export function Home() {
   const { s, push, d, recipe } = useApp();
   const hero = recipe('butterfly');
   const cont = s.continue && recipe(s.continue.recipe);
-  const picks = recommend(s.prefs, [...RECIPES, ...s.blends]).slice(0, 4);
+  const picks = recommend(s.prefs, [...RECIPES, ...s.blends]).filter(({ r }) => r.id !== hero.id).slice(0, 4);
+  const feed = [...s.posts.filter((p) => p.photo.includes('post-')), ...s.posts.filter((p) => !p.photo.includes('post-'))].slice(0, 4);
   const ch = challengeProgress(s);
   return (
     <div className="screen">
@@ -45,14 +46,13 @@ export function Home() {
 
         {s.prefs && picks.length ? (
           <>
-            <SectionHead title="مقترحة لك" action="عدّل ذوقك" onAction={() => push('taste')} />
+            <SectionHead title="مقترحة لك" action="تعديل" onAction={() => push('taste')} />
             <div className="h-scroll">
               {picks.map(({ r, reason }) => (
                 <button key={r.id} className="pick" onClick={() => push('recipe', { id: r.id })}>
                   <Photo src={r.photo} className="r20" />
-                  <Chip icon="sparkle" tone="accent">{reason}</Chip>
                   <strong>{r.title}</strong>
-                  <small>{r.minutes} د · {r.level}</small>
+                  <small className="reason"><Icon name="sparkle" size={12} /> {reason}</small>
                 </button>
               ))}
             </div>
@@ -77,21 +77,11 @@ export function Home() {
 
         <SectionHead title="تعلّم من المجتمع" action="عرض الكل" onAction={() => d({ type: 'goTab', tab: 'community' })} />
         <div className="h-scroll">
-          {s.posts.slice(0, 4).map((p) => (
+          {feed.map((p) => (
             <button key={p.id} className="mini-post" onClick={() => d({ type: 'goTab', tab: 'community' })}>
               <Photo src={p.photo} className="r20" />
               <strong>{p.name}</strong>
               <small>{p.text.slice(0, 38)}…</small>
-            </button>
-          ))}
-        </div>
-        <SectionHead title="من المتجر" action="تسوّق" onAction={() => d({ type: 'goTab', tab: 'store' })} />
-        <div className="h-scroll">
-          {PRODUCTS.slice(4).map((p) => (
-            <button key={p.id} className="pick" onClick={() => d({ type: 'goTab', tab: 'store', route: { name: 'product', params: { id: p.id } } })}>
-              <Photo src={p.photo} className="r20" />
-              <strong>{p.title}</strong>
-              <small>{sar(p.price)}</small>
             </button>
           ))}
         </div>
@@ -100,7 +90,7 @@ export function Home() {
   );
 }
 
-const FILTERS = ['الكل', 'خلطاتي', 'ساخن', 'مثلّج', 'أعشاب', 'ماتشا'];
+const FILTERS = ['الكل', 'ساخن', 'مثلّج', 'أعشاب', 'ماتشا'];
 
 export function Recipes() {
   const { s, d, push } = useApp();
@@ -115,7 +105,7 @@ export function Recipes() {
         <Toolbar start={<Glass icon="bookmark" label="المحفوظات" onClick={() => push('saved')} />} end={<Glass icon="plus" label="خلطة جديدة" onClick={() => push('blend')} />} />
         <LargeTitle title="الوصفات" />
         <SearchField value={q} onChange={setQ} placeholder="ابحث عن وصفة أو مكوّن أو نكهة" />
-        <Pills items={FILTERS} value={f} onChange={setF} />
+        <Pills items={s.blends.length ? [FILTERS[0], 'خلطاتي', ...FILTERS.slice(1)] : FILTERS} value={f} onChange={setF} />
         {!q && f === 'الكل' && (
           <button className="blend-cta" onClick={() => push('blend')}>
             <span className="bc-art"><Icon name="sliders" size={26} /></span>
@@ -141,9 +131,11 @@ export function RecipeCard({ r, saved, onSave, onOpen }) {
   return (
     <article className="recipe-card">
       <button className="rc-open" onClick={onOpen} aria-label={r.title}>
-        <Photo src={r.photo} className="r22 square">{r.custom && <span className="rc-badge">خلطتك</span>}</Photo>
+        <Photo src={r.photo} className="r22 square">
+          {r.custom && <span className="rc-badge">خلطتك</span>}
+          {saved && <span className="rc-saved" aria-label="محفوظة"><Icon name="bookmark" size={13} fill /></span>}
+        </Photo>
       </button>
-      <span className="rc-save"><Glass icon="bookmark" small active={saved} label={saved ? 'إزالة من المحفوظات' : 'حفظ'} onClick={onSave} /></span>
       <button className="rc-text" onClick={onOpen}>
         <strong>{r.title}</strong>
         <small>{r.minutes} د · {r.level}</small>

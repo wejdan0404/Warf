@@ -29,20 +29,22 @@ export function Community() {
         <Segmented label="المنشورات" items={['لك', 'أتابعهم']} value={tab} onChange={setTab} />
         {list.length ? list.map((p) => {
           const liked = s.liked.includes(p.id);
-          const following = s.follows.includes(p.name);
           const rec = p.recipe && recipe(p.recipe);
           return (
             <article key={p.id} className="post card">
               <header>
                 <button className="post-user" onClick={() => openUser(p.name)} aria-label={`ملف ${p.name}`}><Avatar name={p.name} /></button>
                 <button className="post-who" onClick={() => openUser(p.name)}><strong>{p.name}</strong><small>{p.time}</small></button>
-                {p.name !== 'أنت' && <Btn kind={following ? 'gray' : 'tinted'} size="md" onClick={() => d({ type: 'follow', name: p.name })}>{following ? 'متابَع' : 'متابعة'}</Btn>}
               </header>
               <button className="post-photo" onDoubleClick={() => !liked && d({ type: 'like', id: p.id })} aria-label="صورة المنشور"><img src={p.photo} alt="" /></button>
               <div className="post-body">
                 <p>{p.text}</p>
-                {p.challenge && <button className="post-tag" onClick={() => push('challenge')}><Icon name="trophy" size={14} /> {CHALLENGE.tag}</button>}
-                {rec && <button className="post-link" onClick={() => d({ type: 'goTab', tab: 'recipes', route: { name: 'recipe', params: { id: rec.id } } })}><Icon name="book" size={16} /> {rec.title}<Icon name="chev" size={14} /></button>}
+                {(rec || p.challenge) && (
+                  <div className="post-meta">
+                    {rec && <button className="post-link" onClick={() => d({ type: 'goTab', tab: 'recipes', route: { name: 'recipe', params: { id: rec.id } } })}><Icon name="book" size={15} /> {rec.title}</button>}
+                    {p.challenge && <button className="post-tag" onClick={() => push('challenge')}>{CHALLENGE.tag}</button>}
+                  </div>
+                )}
                 <div className="post-actions">
                   <button className={`act ${liked ? 'liked' : ''}`} onClick={() => d({ type: 'like', id: p.id })} aria-pressed={liked}><Icon name="heart" size={22} fill={liked} /> {p.likes + (liked ? 1 : 0)}</button>
                   <button className="act" onClick={() => sheet({ name: 'comments', id: p.id })}><Icon name="bubble" size={22} /> {p.comments.length}</button>
