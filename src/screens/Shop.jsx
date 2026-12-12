@@ -28,7 +28,7 @@ export function Store() {
         <SearchField value={q} onChange={setQ} placeholder="ابحث عن شاي أو أعشاب" />
         {!q && (
           <button className="banner" onClick={() => push('product', { id: 'p-blackcurrant' })}>
-            <img src={productById('p-blackcurrant').photo} alt="" />
+            <img src={`${import.meta.env.BASE_URL}img/banner.jpg`} alt="" />
             <span className="banner-scrim" />
             <span className="banner-text"><small>مختارات الشتاء</small><strong>منقوعات عشبية دافئة</strong><em>تسوّق الآن</em></span>
           </button>

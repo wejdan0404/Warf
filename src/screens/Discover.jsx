@@ -130,7 +130,13 @@ export function RecipeDetail({ id }) {
         </div>
         <Segmented label="محتوى الوصفة" items={['المكونات', 'الخطوات', 'الفيديو']} value={tab} onChange={setTab} />
         {tab === 'المكونات' && (
+          <>
+          <figure className="ing-photo">
+            <img src={`${import.meta.env.BASE_URL}img/ing-${r.id}.jpg`} alt={`مكونات ${r.title}`} loading="lazy" />
+            <figcaption>كل اللي تحتاجه · {r.ingredients.length} مكونات</figcaption>
+          </figure>
           <div className="group">{r.ingredients.map(([n, q]) => <div className="row" key={n}><span className="row-main"><span className="row-title">{n}</span></span><span className="row-value">{q}</span></div>)}</div>
+          </>
         )}
         {tab === 'الخطوات' && (
           <ol className="steps">{r.steps.map((st, i) => <li key={i}><span className="num">{i + 1}</span><p>{st.text}{st.seconds ? <small><Icon name="timer" size={14} /> {Math.round(st.seconds / 60) || 1} د</small> : null}</p></li>)}</ol>
@@ -200,7 +206,7 @@ export function Brew({ id, step: startStep = 0 }) {
             </div>
           </div>
         ) : (
-          <div className="brew-photo"><img src={r.photo} alt="" /></div>
+          <div className="brew-photo"><img src={`${import.meta.env.BASE_URL}img/ing-${r.id}.jpg`} alt="" /></div>
         )}
       </div>
       <div className="brew-nav">
