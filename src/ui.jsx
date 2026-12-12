@@ -1,0 +1,182 @@
+import Icon from './Icon.jsx';
+import { useApp } from './store.jsx';
+
+export function StatusBar({ onMedia }) {
+  return (
+    <div className={`statusbar ${onMedia ? 'on-media' : ''}`} aria-hidden="true">
+      <span className="sb-time">9:41</span>
+      <span className="sb-island" />
+      <span className="sb-levels">
+        <i className="sb-bars"><b /><b /><b /><b /></i>
+        <i className="sb-battery"><b /></i>
+      </span>
+    </div>
+  );
+}
+
+export function Glass({ icon, label, onClick, small, active }) {
+  return (
+    <button className={`glass-btn ${small ? 'small' : ''} ${active ? 'active' : ''}`} onClick={onClick} aria-label={label}>
+      <Icon name={icon} size={small ? 18 : 22} fill={active && (icon === 'bookmark' || icon === 'heart')} />
+    </button>
+  );
+}
+
+export function Btn({ children, kind = 'filled', size = 'lg', onClick, block, disabled, icon, type }) {
+  return (
+    <button type={type || 'button'} className={`btn btn-${kind} btn-${size} ${block ? 'block' : ''}`} onClick={onClick} disabled={disabled}>
+      {icon && <Icon name={icon} size={size === 'lg' ? 20 : 16} />}
+      <span>{children}</span>
+    </button>
+  );
+}
+
+export function Segmented({ items, value, onChange, label }) {
+  return (
+    <div className="segmented" role="tablist" aria-label={label}>
+      {items.map((it) => (
+        <button key={it} role="tab" aria-selected={it === value} className={it === value ? 'on' : ''} onClick={() => onChange(it)}>
+          {it}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export function Pills({ items, value, onChange }) {
+  return (
+    <div className="pills" role="radiogroup">
+      {items.map((it) => (
+        <button key={it} role="radio" aria-checked={it === value} className={`pill ${it === value ? 'on' : ''}`} onClick={() => onChange(it)}>
+          {it}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export function SearchField({ value, onChange, placeholder }) {
+  return (
+    <label className="search">
+      <Icon name="search" size={19} />
+      <input value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} type="search" />
+      {value && (
+        <button className="search-clear" onClick={() => onChange('')} aria-label="مسح">
+          <Icon name="xmark" size={14} />
+        </button>
+      )}
+    </label>
+  );
+}
+
+export function Stepper({ value, onChange, min = 1 }) {
+  return (
+    <div className="stepper">
+      <button onClick={() => onChange(value + 1)} aria-label="زيادة"><Icon name="plus" size={17} /></button>
+      <output aria-live="polite">{value}</output>
+      <button onClick={() => onChange(value - 1)} disabled={value <= min} aria-label="إنقاص"><Icon name="minus" size={17} /></button>
+    </div>
+  );
+}
+
+export function Toggle({ on, onChange, label }) {
+  return <button role="switch" aria-checked={on} aria-label={label} className={`toggle ${on ? 'on' : ''}`} onClick={() => onChange(!on)}><i /></button>;
+}
+
+export function Group({ children, className = '' }) {
+  return <div className={`group ${className}`}>{children}</div>;
+}
+
+export function Row({ icon, title, sub, value, onClick, accessory = onClick ? 'chev' : null, children, dim, danger }) {
+  const Tag = onClick ? 'button' : 'div';
+  return (
+    <Tag className={`row ${dim ? 'dim' : ''} ${danger ? 'danger' : ''}`} onClick={onClick}>
+      {icon && <span className="tile"><Icon name={icon} size={18} /></span>}
+      <span className="row-main">
+        <span className="row-title">{title}</span>
+        {sub && <span className="row-sub">{sub}</span>}
+      </span>
+      {value && <span className="row-value">{value}</span>}
+      {children}
+      {accessory === 'chev' && <Icon name="chev" size={17} className="row-chev" />}
+    </Tag>
+  );
+}
+
+export function LargeTitle({ title, eyebrow, sub }) {
+  return (
+    <header className="large-title">
+      {eyebrow && <p className="eyebrow">{eyebrow}</p>}
+      <h1>{title}</h1>
+      {sub && <p className="lt-sub">{sub}</p>}
+    </header>
+  );
+}
+
+export function Toolbar({ start, end, title }) {
+  return (
+    <div className="toolbar">
+      <div className="tb-start">{start}</div>
+      {title && <div className="tb-title">{title}</div>}
+      <div className="tb-end">{end}</div>
+    </div>
+  );
+}
+
+export function BackButton() {
+  const { pop } = useApp();
+  return <Glass icon="back" label="رجوع" onClick={pop} />;
+}
+
+export function SectionHead({ title, action, onAction }) {
+  return (
+    <div className="section-head">
+      <h2>{title}</h2>
+      {action && <button className="link" onClick={onAction}>{action}</button>}
+    </div>
+  );
+}
+
+export function Avatar({ name, size = 40 }) {
+  return <span className="avatar" style={{ width: size, height: size, fontSize: size * 0.42 }}>{name[0]}</span>;
+}
+
+export function Photo({ src, alt = '', className = '', children, style }) {
+  return (
+    <div className={`photo ${className}`} style={style}>
+      <img src={src} alt={alt} loading="lazy" />
+      {children}
+    </div>
+  );
+}
+
+export function BottomBar({ children }) {
+  return <div className="bottom-bar glass">{children}</div>;
+}
+
+export function Empty({ icon, title, text, action, onAction }) {
+  return (
+    <div className="empty">
+      <span className="empty-icon"><Icon name={icon} size={30} /></span>
+      <h3>{title}</h3>
+      <p>{text}</p>
+      {action && <Btn kind="tinted" size="md" onClick={onAction}>{action}</Btn>}
+    </div>
+  );
+}
+
+export function Sheet({ title, onClose, children, action, detent = 'large', closeLabel = 'إلغاء' }) {
+  return (
+    <div className="sheet-wrap" onClick={onClose}>
+      <section className={`sheet ${detent}`} role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}>
+        <span className="grabber" />
+        <div className="sheet-nav">
+          <Btn kind="plain" size="md" onClick={onClose}>{closeLabel}</Btn>
+          <h2>{title}</h2>
+          <span className="sheet-action">{action}</span>
+        </div>
+        <div className="sheet-body">{children}</div>
+      </section>
+    </div>
+  );
+}
