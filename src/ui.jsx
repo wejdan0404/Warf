@@ -180,3 +180,42 @@ export function Sheet({ title, onClose, children, action, detent = 'large', clos
     </div>
   );
 }
+
+export function Stars({ value, size = 15 }) {
+  return (
+    <span className="stars" aria-label={`${value} من 5`}>
+      {[1, 2, 3, 4, 5].map((i) => <Icon key={i} name="star" size={size} style={{ opacity: i <= Math.round(value) ? 1 : 0.22 }} />)}
+    </span>
+  );
+}
+
+export function StarInput({ value, onChange, size = 34 }) {
+  return (
+    <div className="star-input" role="radiogroup" aria-label="التقييم">
+      {[1, 2, 3, 4, 5].map((i) => (
+        <button key={i} role="radio" aria-checked={value === i} aria-label={`${i} من 5`} className={i <= value ? 'on' : ''} onClick={() => onChange(i)}>
+          <Icon name="star" size={size} />
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export function Chip({ children, icon, tone }) {
+  return <span className={`chip ${tone || ''}`}>{icon && <Icon name={icon} size={14} />}{children}</span>;
+}
+
+export function Choice({ icon, title, sub, on, onClick }) {
+  return (
+    <button className={`choice ${on ? 'on' : ''}`} role="radio" aria-checked={on} onClick={onClick}>
+      {icon && <Icon name={icon} size={28} />}
+      <strong>{title}</strong>
+      {sub && <small>{sub}</small>}
+    </button>
+  );
+}
+
+// Renders a scaled step: amounts are highlighted.
+export function StepText({ parts, as: Tag = 'span' }) {
+  return <Tag>{parts.map((p, i) => (p.amt ? <b key={i} className="amt">{p.s}</b> : <span key={i}>{p.s}</span>))}</Tag>;
+}

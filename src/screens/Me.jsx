@@ -1,5 +1,6 @@
 import { useApp } from '../store.jsx';
-import { NOTIFICATIONS, REWARDS, TIERS, sar } from '../data.js';
+import { NOTIFICATIONS, ORDER_STAGES, REWARDS, TIERS, sar, stageOf } from '../data.js';
+import { useNow } from './Shop.jsx';
 import { Avatar, BackButton, Btn, Empty, Glass, LargeTitle, Row, Segmented, StatusBar, Toggle, Toolbar } from '../ui.jsx';
 import Icon from '../Icon.jsx';
 
@@ -32,8 +33,14 @@ export function Profile() {
           <Row icon="bag" title="طلباتي" value={String(s.orders.length)} onClick={() => push('orders')} />
         </div>
         <div className="group">
+          <Row icon="cup" title="سجل التحضير" value={String(s.log.length)} onClick={() => push('journal')} />
+          <Row icon="sliders" title="خلطاتي" value={String(s.blends.length)} onClick={() => push('blends')} />
+          <Row icon="sparkle" title="ذوقي" sub={s.prefs ? [s.prefs.serve, ...(s.prefs.flavors || [])].join(' · ') : 'جاوب 4 أسئلة ونقترح لك وصفات'} onClick={() => push('taste')} />
+        </div>
+        <div className="group">
           <Row icon="bell" title="الإشعارات"><Toggle on={s.notifOn} label="الإشعارات" onChange={() => d({ type: 'notif' })} /></Row>
           <Row icon="moon" title="المظهر" value={{ system: 'تلقائي', light: 'فاتح', dark: 'داكن' }[s.theme]} onClick={() => push('appearance')} />
+          <Row icon="mappin" title="عناويني" value={String(s.addresses.length)} onClick={() => push('addresses')} />
           <Row icon="lock" title="الخصوصية والبيانات" onClick={() => push('privacy')} />
         </div>
         <div className="group">
@@ -109,14 +116,15 @@ export function Notifications() {
 }
 
 export function Orders() {
-  const { s } = useApp();
+  const { s, push } = useApp();
+  const now = useNow();
   return (
     <div className="screen">
       <StatusBar />
       <div className="content">
         <Toolbar end={<BackButton />} />
         <LargeTitle title="طلباتي" />
-        <div className="group">{s.orders.map((o) => <Row key={o.id} icon="bag" title={`طلب رقم ${o.id}`} sub={`${o.items} منتجات · ${sar(o.total)}`} value={o.status} />)}</div>
+        <div className="group">{s.orders.map((o) => { const st = stageOf(o, now); return <Row key={o.id} icon={st >= 3 ? 'check' : 'truck'} title={`طلب رقم ${o.id}`} sub={`${o.items} منتجات · ${sar(o.total)}`} value={ORDER_STAGES[st]} onClick={() => push('order', { id: o.id })} />; })}</div>
       </div>
     </div>
   );

@@ -1,20 +1,23 @@
-import { useEffect, useMemo, useState } from 'react';
-import { useApp } from '../store.jsx';
-import { RECIPES, recipeById } from '../data.js';
-import { BackButton, Btn, BottomBar, Empty, Glass, LargeTitle, Photo, Pills, SearchField, SectionHead, Segmented, StatusBar, Toolbar } from '../ui.jsx';
+import { useMemo, useState } from 'react';
+import { challengeProgress, useApp } from '../store.jsx';
+import { CHALLENGE, RECIPES, productForRecipe, recommend, sar } from '../data.js';
+import { cupsText, defaultCfg, peopleText, scale } from '../brew.js';
+import { BackButton, Btn, BottomBar, Chip, Empty, Glass, LargeTitle, Photo, Pills, SearchField, SectionHead, Segmented, StatusBar, StepText, Stepper, Toolbar } from '../ui.jsx';
 import Icon from '../Icon.jsx';
 
 const today = () => new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date());
 
 export function Home() {
-  const { s, push, d } = useApp();
-  const hero = recipeById('butterfly');
-  const cont = s.continue && recipeById(s.continue.recipe);
+  const { s, push, d, recipe } = useApp();
+  const hero = recipe('butterfly');
+  const cont = s.continue && recipe(s.continue.recipe);
+  const picks = recommend(s.prefs, [...RECIPES, ...s.blends]).slice(0, 4);
+  const ch = challengeProgress(s);
   return (
     <div className="screen">
       <StatusBar />
       <div className="content">
-        <Toolbar start={<Glass icon="bell" label="الإشعارات" onClick={() => push('notifications')} />} />
+        <Toolbar start={<><Glass icon="bell" label="الإشعارات" onClick={() => push('notifications')} /><Glass icon="search" label="بحث" onClick={() => push('search')} /></>} />
         <LargeTitle title="اليوم" eyebrow={today()} />
         <button className="today-card" onClick={() => push('recipe', { id: hero.id })}>
           <img src={hero.photo} alt="" />
@@ -28,17 +31,50 @@ export function Home() {
         {cont && (
           <>
             <SectionHead title="تابع من حيث وقفت" />
-            <button className="continue-card card" onClick={() => push('brew', { id: cont.id, step: s.continue.step })}>
+            <button className="continue-card card" onClick={() => push('brew', { id: cont.id, step: s.continue.step, cfg: s.continue.cfg })}>
               <img src={cont.photo} alt="" />
               <span className="cc-main">
                 <strong>{cont.title}</strong>
-                <small>الخطوة {s.continue.step + 1} من {cont.steps.length}</small>
+                <small>الخطوة {s.continue.step + 1} من {cont.steps.length}{s.continue.cfg ? ` · ${peopleText(s.continue.cfg.people)}` : ''}</small>
                 <span className="progress"><i style={{ width: `${((s.continue.step + 1) / cont.steps.length) * 100}%` }} /></span>
               </span>
               <span className="play-dot"><Icon name="play" size={18} /></span>
             </button>
           </>
         )}
+
+        {s.prefs && picks.length ? (
+          <>
+            <SectionHead title="مقترحة لك" action="عدّل ذوقك" onAction={() => push('taste')} />
+            <div className="h-scroll">
+              {picks.map(({ r, reason }) => (
+                <button key={r.id} className="pick" onClick={() => push('recipe', { id: r.id })}>
+                  <Photo src={r.photo} className="r20" />
+                  <Chip icon="sparkle" tone="accent">{reason}</Chip>
+                  <strong>{r.title}</strong>
+                  <small>{r.minutes} د · {r.level}</small>
+                </button>
+              ))}
+            </div>
+          </>
+        ) : (
+          <button className="taste-cta card" onClick={() => push('taste')}>
+            <span className="tc-icon"><Icon name="sparkle" size={24} /></span>
+            <span><strong>خلّنا نعرف ذوقك</strong><small>4 أسئلة سريعة ونقترح لك وصفات تناسبك.</small></span>
+            <Icon name="chev" size={18} className="muted" />
+          </button>
+        )}
+
+        <button className="challenge-mini card" onClick={() => d({ type: 'goTab', tab: 'community', route: { name: 'challenge' } })}>
+          <img src={recipe(CHALLENGE.recipe).photo} alt="" />
+          <span>
+            <small><Icon name="trophy" size={13} /> تحدي الأسبوع</small>
+            <strong>{CHALLENGE.title}</strong>
+            <em>{ch.claimed ? 'استلمت المكافأة ✓' : ch.joined ? `${[ch.joined, ch.brewed, ch.shared].filter(Boolean).length} من 3 خطوات` : `+${CHALLENGE.reward} نقطة · ${CHALLENGE.participants} مشارك`}</em>
+          </span>
+          <Icon name="chev" size={18} className="muted" />
+        </button>
+
         <SectionHead title="تعلّم من المجتمع" action="عرض الكل" onAction={() => d({ type: 'goTab', tab: 'community' })} />
         <div className="h-scroll">
           {s.posts.slice(0, 4).map((p) => (
@@ -60,25 +96,35 @@ export function Home() {
   );
 }
 
-const FILTERS = ['الكل', 'ساخن', 'مثلّج', 'أعشاب', 'ماتشا'];
+const FILTERS = ['الكل', 'خلطاتي', 'ساخن', 'مثلّج', 'أعشاب', 'ماتشا'];
 
 export function Recipes() {
   const { s, d, push } = useApp();
   const [q, setQ] = useState('');
   const [f, setF] = useState('الكل');
-  const list = useMemo(() => RECIPES.filter((r) => (f === 'الكل' || r.type === f) && (!q || r.title.includes(q.trim()) || r.ingredients.some(([n]) => n.includes(q.trim())))), [q, f]);
+  const all = useMemo(() => [...s.blends, ...RECIPES], [s.blends]);
+  const list = useMemo(() => all.filter((r) => (f === 'الكل' || (f === 'خلطاتي' ? r.custom : r.type === f)) && (!q || r.title.includes(q.trim()) || r.ingredients.some((i) => i.n.includes(q.trim())) || (r.flavors || []).some((x) => x.includes(q.trim())))), [all, q, f]);
   return (
     <div className="screen">
       <StatusBar />
       <div className="content">
-        <Toolbar start={<Glass icon="bookmark" label="المحفوظات" onClick={() => push('saved')} />} />
+        <Toolbar start={<Glass icon="bookmark" label="المحفوظات" onClick={() => push('saved')} />} end={<Glass icon="plus" label="خلطة جديدة" onClick={() => push('blend')} />} />
         <LargeTitle title="الوصفات" />
-        <SearchField value={q} onChange={setQ} placeholder="ابحث عن وصفة أو مكوّن" />
+        <SearchField value={q} onChange={setQ} placeholder="ابحث عن وصفة أو مكوّن أو نكهة" />
         <Pills items={FILTERS} value={f} onChange={setF} />
+        {!q && f === 'الكل' && (
+          <button className="blend-cta" onClick={() => push('blend')}>
+            <span className="bc-art"><Icon name="sliders" size={26} /></span>
+            <span><strong>اصنع خلطتك</strong><small>اختر القاعدة والإضافات، ونطلّع لك وصفة جاهزة للتحضير.</small></span>
+            <Icon name="chev" size={18} />
+          </button>
+        )}
         {list.length ? (
           <div className="grid">
             {list.map((r) => <RecipeCard key={r.id} r={r} saved={s.saved.includes(r.id)} onSave={() => d({ type: 'save', id: r.id })} onOpen={() => push('recipe', { id: r.id })} />)}
           </div>
+        ) : f === 'خلطاتي' && !q ? (
+          <Empty icon="sliders" title="ما عندك خلطات للحين" text="اصنع أول خلطة لك من القاعدة والإضافات اللي تحبها." action="اصنع خلطة" onAction={() => push('blend')} />
         ) : (
           <Empty icon="search" title="ما لقينا وصفة" text={`جرّب كلمة أخرى، أو اختر «الكل» بدل «${f}».`} action="عرض كل الوصفات" onAction={() => { setQ(''); setF('الكل'); }} />
         )}
@@ -91,7 +137,7 @@ export function RecipeCard({ r, saved, onSave, onOpen }) {
   return (
     <article className="recipe-card">
       <button className="rc-open" onClick={onOpen} aria-label={r.title}>
-        <Photo src={r.photo} className="r22 square" />
+        <Photo src={r.photo} className="r22 square">{r.custom && <span className="rc-badge">خلطتك</span>}</Photo>
       </button>
       <span className="rc-save"><Glass icon="bookmark" small active={saved} label={saved ? 'إزالة من المحفوظات' : 'حفظ'} onClick={onSave} /></span>
       <button className="rc-text" onClick={onOpen}>
@@ -103,10 +149,14 @@ export function RecipeCard({ r, saved, onSave, onOpen }) {
 }
 
 export function RecipeDetail({ id }) {
-  const { s, d, push, toast } = useApp();
-  const r = recipeById(id);
+  const { s, d, push, toast, recipe, pop } = useApp();
+  const r = recipe(id);
   const [tab, setTab] = useState('المكونات');
+  const [people, setPeople] = useState(r?.base || 1);
+  if (!r) return <div className="screen"><StatusBar /><div className="content"><Toolbar end={<BackButton />} /><Empty icon="book" title="الوصفة محذوفة" text="يمكن حذفت هذي الخلطة." action="رجوع" onAction={pop} /></div></div>;
   const saved = s.saved.includes(id);
+  const sc = scale(r, defaultCfg(r, people));
+  const product = productForRecipe(r.id);
   const share = async () => {
     try {
       if (navigator.share) await navigator.share({ title: r.title, url: location.href });
@@ -122,104 +172,53 @@ export function RecipeDetail({ id }) {
         <div className="tb-end"><BackButton /></div>
       </div>
       <div className="content-sheet">
-        <header className="dt-head"><h1>{r.title}</h1><p>وصفة شاركتها {r.author} من مجتمع ورف</p></header>
+        <header className="dt-head"><h1>{r.title}</h1><p>{r.custom ? 'خلطتك الخاصة' : `وصفة شاركتها ${r.author} من مجتمع ورف`}</p></header>
         <div className="stats">
           <div><small>الوقت</small><strong>{r.minutes} د</strong></div>
+          <div><small>الحرارة</small><strong>{r.temp}°</strong></div>
           <div><small>الصعوبة</small><strong>{r.level}</strong></div>
-          <div><small>الكمية</small><strong>{r.serves}</strong></div>
         </div>
         <Segmented label="محتوى الوصفة" items={['المكونات', 'الخطوات', 'الفيديو']} value={tab} onChange={setTab} />
+        {tab !== 'الفيديو' && (
+          <div className="serves-row">
+            <span><Icon name="people" size={18} /> الكمية لـ<b>{peopleText(people)}</b><small>{cupsText(people)}</small></span>
+            <Stepper value={people} onChange={(v) => setPeople(Math.min(12, v))} />
+          </div>
+        )}
         {tab === 'المكونات' && (
           <>
-          <figure className="ing-photo">
-            <img src={`${import.meta.env.BASE_URL}img/ing-${r.id}.jpg`} alt={`مكونات ${r.title}`} loading="lazy" />
-            <figcaption>كل اللي تحتاجه · {r.ingredients.length} مكونات</figcaption>
-          </figure>
-          <div className="group">{r.ingredients.map(([n, q]) => <div className="row" key={n}><span className="row-main"><span className="row-title">{n}</span></span><span className="row-value">{q}</span></div>)}</div>
+            <figure className="ing-photo">
+              <img src={r.ingPhoto} alt={`مكونات ${r.title}`} loading="lazy" />
+              <figcaption>كل اللي تحتاجه · {sc.ingredients.length} مكونات</figcaption>
+            </figure>
+            <div className="group need" key={people}>{sc.ingredients.map((i) => <div className="row" key={i.k}><span className="row-main"><span className="row-title">{i.n}</span></span><span className="row-value">{i.text}</span></div>)}</div>
+            {product && (
+              <div className="buy-card">
+                <img src={product.photo} alt="" />
+                <span><small>متوفر في متجر ورف</small><strong>{product.title}</strong><em>{sar(product.price)}</em></span>
+                <Btn kind="tinted" size="md" icon="plus" onClick={() => { d({ type: 'cart', id: product.id, delta: 1 }); toast('أضفناه للسلة'); }}>للسلة</Btn>
+              </div>
+            )}
           </>
         )}
         {tab === 'الخطوات' && (
-          <ol className="steps">{r.steps.map((st, i) => <li key={i}><span className="num">{i + 1}</span><p>{st.text}{st.seconds ? <small><Icon name="timer" size={14} /> {Math.round(st.seconds / 60) || 1} د</small> : null}</p></li>)}</ol>
+          <ol className="steps">{sc.steps.map((st, i) => <li key={i}><span className="num">{i + 1}</span><p><StepText parts={st.parts} />{st.seconds ? <small><Icon name="timer" size={14} /> {st.seconds < 60 ? `${st.seconds} ث` : `${Math.round(st.seconds / 60)} د`}</small> : null}</p></li>)}</ol>
         )}
         {tab === 'الفيديو' && (
           <button className="video" onClick={() => toast('الفيديو تجريبي في هذا النموذج')}>
             <img src={r.photo} alt="" /><span className="video-play"><Icon name="play" size={28} /></span><span className="video-time">1:42</span>
           </button>
         )}
+        {r.custom && <Btn kind="plain" onClick={() => { d({ type: 'blendDelete', id: r.id }); pop(); toast('حذفنا الخلطة'); }}>حذف الخلطة</Btn>}
       </div>
-      <BottomBar><Btn block onClick={() => push('brew', { id })} icon="timer">ابدأ وضع التحضير</Btn></BottomBar>
-    </div>
-  );
-}
-
-const mmss = (t) => `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
-
-export function Brew({ id, step: startStep = 0 }) {
-  const { d, pop } = useApp();
-  const r = recipeById(id);
-  const [i, setI] = useState(startStep);
-  const [done, setDone] = useState(false);
-  const st = r.steps[i];
-  const [left, setLeft] = useState(st.seconds || 0);
-  const [running, setRunning] = useState(false);
-  useEffect(() => { setLeft(r.steps[i].seconds || 0); setRunning(false); d({ type: 'progress', recipe: id, step: i }); }, [i]); // eslint-disable-line
-  useEffect(() => {
-    if (!running) return;
-    if (left <= 0) { setRunning(false); navigator.vibrate?.(200); return; }
-    const t = setTimeout(() => setLeft((x) => x - 1), 1000);
-    return () => clearTimeout(t);
-  }, [running, left]);
-  if (done) {
-    return (
-      <div className="screen bg-plain brew-done">
-        <StatusBar />
-        <div className="done-art"><img src={r.photo} alt="" /></div>
-        <h1>بالعافية!</h1>
-        <p>خلّصت {r.title}. كسبت 10 نقاط في مكافآت ورف.</p>
-        <div className="stack wide">
-          <Btn block onClick={() => { d({ type: 'brewDone' }); d({ type: 'popToRoot' }); d({ type: 'goTab', tab: 'community' }); d({ type: 'sheet', sheet: { name: 'newPost', recipe: id } }); }} icon="share">شارك كوبك في المجتمع</Btn>
-          <Btn kind="plain" block onClick={() => { d({ type: 'brewDone' }); pop(); }}>رجوع للوصفة</Btn>
-        </div>
-      </div>
-    );
-  }
-  const total = st.seconds || 0;
-  const pct = total ? left / total : 0;
-  const R = 116, CIRC = 2 * Math.PI * R;
-  return (
-    <div className="screen bg-plain">
-      <StatusBar />
-      <div className="content brew">
-        <Toolbar start={<span className="muted strong">الخطوة {i + 1} من {r.steps.length}</span>} end={<Glass icon="xmark" label="إغلاق" onClick={pop} />} />
-        <div className="seg-progress">{r.steps.map((_, k) => <i key={k} className={k <= i ? 'on' : ''} />)}</div>
-        <div className="brew-text fade-up" key={i}><h1>{st.text}</h1>{st.tip && <p>{st.tip}</p>}</div>
-        {total ? (
-          <div className="timer">
-            <svg viewBox="0 0 248 248" width="248" height="248" aria-hidden="true">
-              <circle cx="124" cy="124" r={R} className="ring-bg" />
-              <circle cx="124" cy="124" r={R} className="ring" strokeDasharray={CIRC} strokeDashoffset={CIRC * (1 - pct)} />
-            </svg>
-            <div className="timer-text" role="timer" aria-live="off"><b>{mmss(left)}</b><small>{left === 0 ? 'خلص الوقت ✓' : `من ${mmss(total)}`}</small></div>
-            <div className="timer-ctl">
-              <Btn kind="tinted" size="md" icon={running ? 'pause' : 'play'} onClick={() => { if (left === 0) setLeft(total); setRunning(!running); }}>{running ? 'إيقاف مؤقت' : left === total ? 'ابدأ المؤقّت' : left === 0 ? 'من جديد' : 'استئناف'}</Btn>
-              <Btn kind="gray" size="md" icon="reset" onClick={() => { setRunning(false); setLeft(total); }}>إعادة</Btn>
-            </div>
-          </div>
-        ) : (
-          <div className="brew-photo"><img src={`${import.meta.env.BASE_URL}img/ing-${r.id}.jpg`} alt="" /></div>
-        )}
-      </div>
-      <div className="brew-nav">
-        <Btn block onClick={() => (i < r.steps.length - 1 ? setI(i + 1) : setDone(true))}>{i < r.steps.length - 1 ? 'الخطوة التالية' : 'انتهيت'}</Btn>
-        <Btn kind="gray" onClick={() => setI(Math.max(0, i - 1))} disabled={i === 0}>السابقة</Btn>
-      </div>
+      <BottomBar><Btn block onClick={() => push('setup', { id, people })} icon="timer">ابدأ التحضير</Btn></BottomBar>
     </div>
   );
 }
 
 export function Saved() {
-  const { s, d, push } = useApp();
-  const list = RECIPES.filter((r) => s.saved.includes(r.id));
+  const { s, d, push, recipe } = useApp();
+  const list = s.saved.map((id) => recipe(id)).filter(Boolean);
   return (
     <div className="screen">
       <StatusBar />

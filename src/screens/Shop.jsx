@@ -1,7 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { totals, useApp } from '../store.jsx';
-import { PRODUCTS, PROMO, productById, sar } from '../data.js';
-import { BackButton, Btn, BottomBar, Empty, Glass, LargeTitle, Photo, Row, SearchField, SectionHead, Segmented, StatusBar, Stepper, Toolbar } from '../ui.jsx';
+import { CITIES, ORDER_STAGES, PRODUCTS, PROMO, REVIEWS, STAGE_MS, STAR_DIST, productById, sar, stageOf } from '../data.js';
+import { BackButton, Btn, BottomBar, Empty, Glass, Group, LargeTitle, Photo, Row, SearchField, SectionHead, Segmented, Sheet, StarInput, Stars, StatusBar, Stepper, Toolbar } from '../ui.jsx';
 import Icon from '../Icon.jsx';
 
 function CartButton() {
@@ -52,11 +52,14 @@ export function Store() {
   );
 }
 
+const allReviews = (s, id) => [...(s.myReviews[id] ? [{ ...s.myReviews[id], name: 'أنت', date: 'الآن', mine: true }] : []), ...(REVIEWS[id] || [])];
+
 export function Product({ id }) {
-  const { d, push, toast } = useApp();
+  const { s, d, push, toast, sheet } = useApp();
   const p = productById(id);
   const [q, setQ] = useState(1);
   const [tab, setTab] = useState('الوصف');
+  const reviews = allReviews(s, id);
   return (
     <div className="screen bg-plain">
       <div className="hero"><img src={p.photo} alt={p.title} /></div>
@@ -65,20 +68,39 @@ export function Product({ id }) {
       <div className="content-sheet">
         <header className="dt-head">
           <h1>{p.title}</h1><p>{p.sub}</p>
-          <span className="rating"><span className="stars">{[...Array(5)].map((_, i) => <Icon key={i} name="star" size={15} />)}</span><small>{p.reviews} تقييم</small></span>
+          <button className="rating" onClick={() => setTab('التقييمات')}><Stars value={p.rating} /><small>{p.rating} · {p.reviews + (s.myReviews[id] ? 1 : 0)} تقييم</small></button>
         </header>
         <div className="price-row"><strong className="price">{sar(p.price)}</strong><Stepper value={q} onChange={setQ} /></div>
-        <Segmented label="معلومات المنتج" items={['الوصف', 'طريقة التحضير', 'الوصفات']} value={tab} onChange={setTab} />
-        {tab === 'الوصف' && <p className="body-text">{p.desc}</p>}
+        <Segmented label="معلومات المنتج" items={['الوصف', 'طريقة التحضير', 'التقييمات']} value={tab} onChange={setTab} />
+        {tab === 'الوصف' && (
+          <>
+            <p className="body-text">{p.desc}</p>
+            <div className="group"><Row icon="book" title="حضّره مع وصفة خطوة بخطوة" sub="بكميات محسوبة لعدد الأشخاص" onClick={() => d({ type: 'goTab', tab: 'recipes', route: { name: 'recipe', params: { id: p.recipe } } })} /></div>
+          </>
+        )}
+        {tab === 'التقييمات' && (
+          <>
+            <div className="rv-summary">
+              <div className="rv-score"><b>{p.rating}</b><Stars value={p.rating} /><small>{p.reviews} تقييم</small></div>
+              <div className="rv-bars">{STAR_DIST.map((f, k) => <div key={k}><span>{5 - k}</span><i><b style={{ width: `${f * 100}%` }} /></i></div>)}</div>
+            </div>
+            <Btn kind="tinted" block icon="pencil" onClick={() => sheet({ name: 'review', id })}>{s.myReviews[id] ? 'عدّل تقييمك' : 'اكتب تقييمك'}</Btn>
+            <div className="reviews">
+              {reviews.map((r, k) => (
+                <article key={k} className={`review ${r.mine ? 'mine' : ''}`}>
+                  <header><strong>{r.name}</strong><Stars value={r.stars} size={13} /><small>{r.date}</small></header>
+                  {r.text && <p>{r.text}</p>}
+                </article>
+              ))}
+            </div>
+          </>
+        )}
         {tab === 'طريقة التحضير' && (
           <div className="group">
             <Row icon="thermo" title="حرارة الماء" value={p.temp} />
             <Row icon="timer" title="مدة النقع" value={p.steep} />
             <Row icon="cup" title="التقديم" value={p.serve} />
           </div>
-        )}
-        {tab === 'الوصفات' && (
-          <div className="group"><Row icon="book" title="افتح الوصفة خطوة بخطوة" sub="مع مؤقّت النقع" onClick={() => d({ type: 'goTab', tab: 'recipes', route: { name: 'recipe', params: { id: p.recipe } } })} /></div>
         )}
       </div>
       <BottomBar>
@@ -149,19 +171,21 @@ function Summary({ t }) {
 }
 
 export function Checkout() {
-  const { s, d, push } = useApp();
+  const { s, d, push, sheet } = useApp();
   const t = totals(s);
+  const addr = s.addresses.find((x) => x.id === s.addressId);
   const [pay, setPay] = useState('apple');
   const [slot, setSlot] = useState('اليوم، 6–9 مساءً');
   const [busy, setBusy] = useState(false);
-  const place = () => { setBusy(true); setTimeout(() => { d({ type: 'order' }); push('success'); }, 900); };
+  const PAY = { apple: 'Apple Pay', mada: 'مدى ••••4417', cod: 'الدفع عند الاستلام' };
+  const place = () => { setBusy(true); setTimeout(() => { d({ type: 'order', pay: PAY[pay] }); push('success'); }, 900); };
   return (
     <div className="screen">
       <StatusBar />
       <div className="content">
         <Toolbar title="الدفع" end={<BackButton />} />
         <h3 className="group-label">التوصيل إلى</h3>
-        <div className="group"><Row icon="mappin" title="المنزل" sub="جدة، حي الروضة، شارع الأمير سلطان" onClick={() => {}} /></div>
+        <div className="group"><Row icon="mappin" title={addr ? addr.label : 'أضف عنواناً'} sub={addr ? `${addr.city}، ${addr.line}` : 'ما عندك عنوان محفوظ'} value="تغيير" onClick={() => sheet({ name: 'address' })} /></div>
         <h3 className="group-label">وقت التوصيل</h3>
         <Segmented label="وقت التوصيل" items={['اليوم، 6–9 مساءً', 'بكرة، صباحاً']} value={slot} onChange={setSlot} />
         <h3 className="group-label">طريقة الدفع</h3>
@@ -195,8 +219,159 @@ export function Success() {
       <p>رقم الطلب {s.lastOrder}. بنرسل لك إشعار أول ما يطلع للتوصيل.</p>
       <div className="card points-earned"><Icon name="rosette" size={22} /><span>أُضيفت نقاط لرصيدك. رصيدك الآن <b>{s.points.toLocaleString('en')}</b> نقطة.</span></div>
       <div className="stack wide">
-        <Btn block onClick={() => d({ type: 'goTab', tab: 'profile', route: { name: 'orders' } })}>تتبّع الطلب</Btn>
+        <Btn block icon="truck" onClick={() => d({ type: 'goTab', tab: 'profile', route: { name: 'order', params: { id: s.lastOrder } } })}>تتبّع الطلب</Btn>
         <Btn kind="plain" block onClick={() => d({ type: 'popToRoot' })}>متابعة التسوّق</Btn>
+      </div>
+    </div>
+  );
+}
+
+export function ReviewSheet({ id }) {
+  const { s, d, sheet, toast } = useApp();
+  const p = productById(id);
+  const mine = s.myReviews[id];
+  const [stars, setStars] = useState(mine?.stars || 0);
+  const [text, setText] = useState(mine?.text || '');
+  const send = () => { d({ type: 'review', id, review: { stars, text: text.trim() } }); sheet(null); toast(mine ? 'حدّثنا تقييمك' : 'شكراً على تقييمك · +5 نقاط'); };
+  return (
+    <Sheet title="تقييمك" onClose={() => sheet(null)} detent="medium" action={<Btn size="md" disabled={!stars} onClick={send}>نشر</Btn>}>
+      <div className="review-head"><img src={p.photo} alt="" /><span><strong>{p.title}</strong><small>{p.sub}</small></span></div>
+      <StarInput value={stars} onChange={setStars} size={40} />
+      <p className="muted center">{['اضغط على النجوم', 'ما عجبني', 'عادي', 'جيد', 'حلو', 'ممتاز'][stars]}</p>
+      <div className="textarea card"><textarea rows={3} value={text} onChange={(e) => setText(e.target.value.slice(0, 300))} placeholder="وش عجبك؟ وش ممكن يتحسّن؟ (اختياري)" aria-label="نص التقييم" /><small>{text.length} / 300</small></div>
+    </Sheet>
+  );
+}
+
+const EMPTY_ADDR = { label: 'المنزل', city: 'جدة', district: '', street: '', notes: '' };
+
+export function AddressList({ inSheet }) {
+  const { s, d, sheet, toast } = useApp();
+  const [adding, setAdding] = useState(false);
+  const [f, setF] = useState(EMPTY_ADDR);
+  const [err, setErr] = useState('');
+  const add = (e) => {
+    e.preventDefault();
+    if (f.district.trim().length < 2) return setErr('اكتب اسم الحي.');
+    if (f.street.trim().length < 2) return setErr('اكتب اسم الشارع أو رقم المبنى.');
+    d({ type: 'addAddress', address: { id: 'a' + Date.now(), label: f.label, city: f.city, line: `حي ${f.district.trim()}، ${f.street.trim()}${f.notes.trim() ? ` · ${f.notes.trim()}` : ''}` } });
+    setAdding(false); setF(EMPTY_ADDR); setErr('');
+    toast('أضفنا العنوان');
+    if (inSheet) sheet(null);
+  };
+  return (
+    <>
+      <div className="group" role="radiogroup" aria-label="العناوين">
+        {s.addresses.map((a) => (
+          <button key={a.id} className="row" role="radio" aria-checked={s.addressId === a.id} onClick={() => { d({ type: 'pickAddress', id: a.id }); if (inSheet) sheet(null); }}>
+            <span className="tile"><Icon name="mappin" size={18} /></span>
+            <span className="row-main"><span className="row-title">{a.label}</span><span className="row-sub">{a.city}، {a.line}</span></span>
+            <span className={`radio ${s.addressId === a.id ? 'on' : ''}`}>{s.addressId === a.id && <Icon name="check" size={14} />}</span>
+          </button>
+        ))}
+      </div>
+      {adding ? (
+        <form className="stack addr-form fade-up" onSubmit={add} noValidate>
+          <Segmented label="نوع العنوان" items={['المنزل', 'العمل', 'أخرى']} value={f.label} onChange={(v) => setF({ ...f, label: v })} />
+          <div className="fields">
+            <label className="field-row"><span>المدينة</span><select value={f.city} onChange={(e) => setF({ ...f, city: e.target.value })}>{CITIES.map((c) => <option key={c}>{c}</option>)}</select></label>
+            <input placeholder="الحي" aria-label="الحي" value={f.district} onChange={(e) => { setF({ ...f, district: e.target.value }); setErr(''); }} />
+            <input placeholder="الشارع ورقم المبنى" aria-label="الشارع" value={f.street} onChange={(e) => { setF({ ...f, street: e.target.value }); setErr(''); }} />
+            <input placeholder="ملاحظة للمندوب (اختياري)" aria-label="ملاحظة للمندوب" value={f.notes} onChange={(e) => setF({ ...f, notes: e.target.value })} />
+          </div>
+          {err && <p className="form-error" role="alert"><Icon name="help" size={16} /> {err}</p>}
+          <Btn block type="submit">حفظ العنوان</Btn>
+          <Btn kind="plain" block onClick={() => { setAdding(false); setErr(''); }}>إلغاء</Btn>
+        </form>
+      ) : (
+        <Btn kind="tinted" block icon="plus" onClick={() => setAdding(true)}>إضافة عنوان جديد</Btn>
+      )}
+    </>
+  );
+}
+
+export function AddressSheet() {
+  const { sheet } = useApp();
+  return <Sheet title="التوصيل إلى" onClose={() => sheet(null)} closeLabel="تم"><AddressList inSheet /></Sheet>;
+}
+
+export function Addresses() {
+  return (
+    <div className="screen">
+      <StatusBar />
+      <div className="content">
+        <Toolbar end={<BackButton />} />
+        <LargeTitle title="عناويني" />
+        <AddressList />
+      </div>
+    </div>
+  );
+}
+
+const hhmm = (t) => new Intl.DateTimeFormat('ar-SA-u-nu-latn', { hour: 'numeric', minute: '2-digit' }).format(new Date(t));
+
+export function useNow(ms = 1000) {
+  const [n, setN] = useState(Date.now());
+  useEffect(() => { const t = setInterval(() => setN(Date.now()), ms); return () => clearInterval(t); }, [ms]);
+  return n;
+}
+
+export function OrderTrack({ id }) {
+  const { s, d, push, toast } = useApp();
+  const now = useNow();
+  const o = s.orders.find((x) => x.id === id);
+  const pathRef = useRef(null);
+  const [pt, setPt] = useState({ x: 292, y: 92 });
+  const st = o ? stageOf(o, now) : 0;
+  useLayoutEffect(() => {
+    const el = pathRef.current;
+    if (!el) return;
+    const q = el.getPointAtLength((el.getTotalLength() * [8, 30, 68, 100][st]) / 100);
+    setPt({ x: q.x, y: q.y });
+  }, [st]);
+  if (!o) return null;
+  const left = Math.max(0, Math.ceil((o.at + 3 * STAGE_MS - now) / 1000));
+  const eta = st >= 3 ? 'وصل طلبك' : st === 2 ? `يوصل خلال ${Math.max(1, Math.ceil(left / 10))} دقائق` : 'يوصل اليوم بين 6 و9 مساءً';
+  const lines = (o.lines || []).map(([pid, q]) => ({ p: productById(pid), q })).filter((l) => l.p);
+  return (
+    <div className="screen">
+      <StatusBar />
+      <div className="content">
+        <Toolbar title={`طلب رقم ${o.id}`} end={<BackButton />} />
+        <div className="track-card card">
+          <div className="route-wrap">
+          <svg className="route" width="320" height="120" viewBox="0 0 320 120" aria-hidden="true">
+            <path ref={pathRef} d="M292 92 C 230 92, 230 28, 160 28 S 90 92, 28 92" className="route-bg" />
+            <path d="M292 92 C 230 92, 230 28, 160 28 S 90 92, 28 92" className="route-fg" pathLength="100" strokeDasharray="100" strokeDashoffset={100 - [8, 30, 68, 100][st]} />
+            <circle cx="292" cy="92" r="8" className="route-dot" />
+            <circle cx="28" cy="92" r="10" className={`route-home ${st >= 3 ? 'on' : ''}`} />
+          </svg>
+          <span className="track-truck" style={{ transform: `translate(${pt.x}px, ${pt.y}px)` }}><Icon name={st >= 3 ? 'check' : 'truck'} size={18} /></span>
+          </div>
+          <div className="track-text"><small>{ORDER_STAGES[st]}</small><strong>{eta}</strong></div>
+        </div>
+        <ol className="timeline">
+          {ORDER_STAGES.map((name, k) => (
+            <li key={name} className={k < st ? 'done' : k === st ? 'now' : ''}>
+              <span className="tl-dot">{k < st || st === 3 ? <Icon name="check" size={13} /> : null}</span>
+              <span className="tl-main"><strong>{name}</strong>{k <= st && <small>{hhmm(o.at + k * STAGE_MS)}</small>}</span>
+            </li>
+          ))}
+        </ol>
+        <h3 className="group-label">المنتجات · {o.items}</h3>
+        <div className="group">
+          {lines.map(({ p, q }) => <Row key={p.id} title={p.title} sub={`${q} × ${sar(p.price)}`} value={sar(p.price * q)} onClick={() => d({ type: 'goTab', tab: 'store', route: { name: 'product', params: { id: p.id } } })} />)}
+        </div>
+        <div className="group">
+          <Row icon="mappin" title="التوصيل إلى" value={o.address || 'المنزل'} />
+          <Row icon="card" title="الدفع" value={o.pay || 'Apple Pay'} />
+          <Row icon="bag" title="الإجمالي" value={sar(o.total)} />
+        </div>
+        <div className="stack">
+          <Btn block icon="reset" onClick={() => { d({ type: 'reorder', lines: o.lines || [] }); toast('أضفنا المنتجات للسلة'); d({ type: 'goTab', tab: 'store', route: { name: 'cart' } }); }}>اطلبه مرة ثانية</Btn>
+          <Btn kind="gray" block icon="phone" onClick={() => toast('خدمة العملاء تجريبية في هذا النموذج')}>تواصل مع الدعم</Btn>
+          {st >= 3 && lines[0] && <Btn kind="plain" block icon="star" onClick={() => d({ type: 'goTab', tab: 'store', route: { name: 'product', params: { id: lines[0].p.id } } })}>قيّم المنتجات</Btn>}
+        </div>
       </div>
     </div>
   );

@@ -2,14 +2,23 @@ import { useEffect, useState } from 'react';
 import { StoreProvider, useApp } from './store.jsx';
 import Icon from './Icon.jsx';
 import { Onboarding } from './screens/Onboarding.jsx';
-import { Brew, Home, RecipeDetail, Recipes, Saved } from './screens/Discover.jsx';
+import { Home, RecipeDetail, Recipes, Saved } from './screens/Discover.jsx';
+import { Brew, BrewSetup, Journal } from './screens/Brew.jsx';
+import { BlendBuilder, Blends, TasteRoute } from './screens/Taste.jsx';
+import { Challenge, Search, UserProfile } from './screens/Explore.jsx';
 import { CommentsSheet, Community, NewPostSheet } from './screens/Community.jsx';
-import { Cart, Checkout, Product, Store, Success } from './screens/Shop.jsx';
+import { AddressSheet, Addresses, Cart, Checkout, OrderTrack, Product, ReviewSheet, Store, Success } from './screens/Shop.jsx';
 import { Appearance, Loyalty, Notifications, Orders, Privacy, Profile } from './screens/Me.jsx';
 
 const ROOTS = { home: Home, recipes: Recipes, community: Community, store: Store, profile: Profile };
-const ROUTES = { recipe: RecipeDetail, brew: Brew, saved: Saved, product: Product, cart: Cart, checkout: Checkout, success: Success, loyalty: Loyalty, notifications: Notifications, orders: Orders, appearance: Appearance, privacy: Privacy };
-const NO_TABS = new Set(['recipe', 'brew', 'product', 'cart', 'checkout', 'success']);
+const ROUTES = {
+  recipe: RecipeDetail, setup: BrewSetup, brew: Brew, journal: Journal, saved: Saved,
+  taste: TasteRoute, blend: BlendBuilder, blends: Blends,
+  search: Search, user: UserProfile, challenge: Challenge,
+  product: Product, cart: Cart, checkout: Checkout, success: Success, order: OrderTrack, addresses: Addresses,
+  loyalty: Loyalty, notifications: Notifications, orders: Orders, appearance: Appearance, privacy: Privacy,
+};
+const NO_TABS = new Set(['recipe', 'setup', 'brew', 'taste', 'blend', 'challenge', 'search', 'product', 'cart', 'checkout', 'success']);
 const TABS = [
   ['home', 'الرئيسية', 'house'],
   ['recipes', 'الوصفات', 'book'],
@@ -68,7 +77,9 @@ function Phone() {
         )}
         {showTabs && <TabBar />}
         {s.sheet?.name === 'comments' && <CommentsSheet id={s.sheet.id} />}
-        {s.sheet?.name === 'newPost' && <NewPostSheet recipe={s.sheet.recipe} />}
+        {s.sheet?.name === 'newPost' && <NewPostSheet recipe={s.sheet.recipe} challenge={s.sheet.challenge} />}
+        {s.sheet?.name === 'review' && <ReviewSheet id={s.sheet.id} />}
+        {s.sheet?.name === 'address' && <AddressSheet />}
         {s.toast && <div className="toast glass" role="status" key={'toast-' + s.toast.id}>{s.toast.text}</div>}
         <span className="home-indicator" aria-hidden="true" />
       </div>
@@ -87,7 +98,15 @@ function Aside() {
         <li><b>2024</b> مشروع جامعي لفريق من أربع طالبات في تخصص تفاعل الإنسان مع الحاسب، قدت فيه البحث والنماذج والاختبار.</li>
         <li><b>2026</b> إعادة تصميم فردية بأسلوب Apple (iOS 26) مبنية على نتائج اختبار قابلية الاستخدام.</li>
       </ul>
-      <p className="aside-hint">جرّب: افتح «وصفة اليوم» ← «ابدأ وضع التحضير» ← شغّل المؤقّت. أو أضف شاياً للسلة واطلب برمز <code dir="ltr">WRAF10</code>.</p>
+      <div className="aside-hint">
+        <b>جرّب:</b>
+        <ul>
+          <li>افتح «وصفة اليوم» ← «ابدأ التحضير» واختر عدد الأشخاص والإبريق، وشوف الكميات تتغيّر.</li>
+          <li>من «الوصفات» اضغط + واصنع خلطتك الخاصة.</li>
+          <li>اطلب من المتجر برمز <code dir="ltr">WRAF10</code> وتابع الطلب لحظة بلحظة.</li>
+          <li>انضم لتحدي الأسبوع في «المجتمع».</li>
+        </ul>
+      </div>
       <div className="aside-actions">
         <button onClick={() => d({ type: 'theme', theme: s.theme === 'dark' ? 'light' : 'dark' })}><Icon name="moon" size={18} /> {s.theme === 'dark' ? 'الوضع الفاتح' : 'الوضع الداكن'}</button>
         <button onClick={() => d({ type: 'reset' })}><Icon name="reset" size={18} /> ابدأ من جديد</button>

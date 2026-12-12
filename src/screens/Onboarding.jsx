@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useApp } from '../store.jsx';
 import { Btn, Glass, StatusBar } from '../ui.jsx';
 import Icon from '../Icon.jsx';
+import { TasteQuiz } from './Taste.jsx';
 
 const B = import.meta.env.BASE_URL;
 const SLIDES = [
@@ -14,7 +15,8 @@ export function Onboarding() {
   const { d } = useApp();
   const [i, setI] = useState(0);
   const [mode, setMode] = useState('intro');
-  if (mode === 'signin') return <SignIn onBack={() => setMode('intro')} onDone={() => d({ type: 'onboard' })} />;
+  if (mode === 'taste') return <TasteQuiz onSkip={() => d({ type: 'onboard' })} onDone={(prefs) => d({ type: 'onboard', prefs })} />;
+  if (mode === 'signin') return <SignIn onBack={() => setMode('intro')} onDone={() => setMode('taste')} />;
   const s = SLIDES[i];
   return (
     <div className="screen onboarding">
