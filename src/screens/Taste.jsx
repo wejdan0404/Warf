@@ -29,7 +29,7 @@ export function TasteQuiz({ onDone, onSkip, initial }) {
           <h1>{q.q}</h1>
           <p className="lt-sub">{q.sub}</p>
         </header>
-        <div className="quiz-options" role={q.multi ? 'group' : 'radiogroup'}>
+        <div className="quiz-options" data-p="التخصيص (المرحلة الأولى)" role={q.multi ? 'group' : 'radiogroup'}>
           {q.options.map((o) => {
             const on = q.multi ? val.includes(o) : val === o;
             return (

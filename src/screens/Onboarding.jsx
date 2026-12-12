@@ -25,10 +25,10 @@ export function Onboarding() {
         <img src={`${B}img/${s.img}.jpg`} alt="" />
       </div>
       <div className="ob-content">
-        <p className="brand">ورف</p>
+        <p className="brand" data-p="5 · تأطير الشعار">ورف <span className="slogan">· الشاي إكسير الحياة</span></p>
         <h1 key={'t' + i} className="fade-up">{s.title}</h1>
         <p className="ob-text fade-up" key={'p' + i}>{s.text}</p>
-        <div className="dots" role="tablist" aria-label="الصفحات">
+        <div className="dots" role="tablist" aria-label="الصفحات" data-p="1 · الالتزام والاتساق">
           {SLIDES.map((_, k) => (
             <button key={k} className={k === i ? 'on' : ''} onClick={() => setI(k)} aria-label={`الصفحة ${k + 1}`} />
           ))}
@@ -40,7 +40,7 @@ export function Onboarding() {
         ) : (
           <Btn block onClick={() => setMode('signin')}>ابدأ</Btn>
         )}
-        <Btn kind="plain" block onClick={() => setMode('signin')}>{i < SLIDES.length - 1 ? 'تخطٍّ' : 'عندي حساب'}</Btn>
+        <span data-p="2 · التحكم"><Btn kind="plain" block onClick={() => setMode('signin')}>{i < SLIDES.length - 1 ? 'تخطٍّ' : 'عندي حساب'}</Btn></span>
       </div>
     </div>
   );
@@ -62,7 +62,7 @@ function SignIn({ onBack, onDone }) {
       <div className="content">
         <div className="toolbar"><div className="tb-start" /><div className="tb-end"><Glass icon="xmark" label="إغلاق" onClick={onBack} /></div></div>
         <header className="large-title"><h1>أنشئ حسابك</h1><p className="lt-sub">احفظ وصفاتك، وتابع تقدّمك في التحضير، وشارك المجتمع.</p></header>
-        <div className="stack">
+        <div className="stack" data-p="4 · التحقق الاجتماعي">
           <button className="btn btn-lg block btn-black" onClick={onDone}><span>المتابعة باستخدام Apple</span></button>
           <Btn kind="gray" block onClick={onDone}>المتابعة باستخدام Google</Btn>
         </div>
@@ -74,7 +74,7 @@ function SignIn({ onBack, onDone }) {
           </div>
           {err && <p className="form-error" role="alert"><Icon name="help" size={16} /> {err}</p>}
           <Btn block type="submit">إنشاء حساب</Btn>
-          <Btn kind="plain" block onClick={onDone}>تصفّح كضيف</Btn>
+          <span data-p="3 · تعزيز القدرة"><Btn kind="plain" block onClick={onDone}>تصفّح كضيف</Btn></span>
         </form>
         <p className="fine">بالمتابعة، أنت توافق على الشروط وسياسة الخصوصية. نحمي بياناتك وفق نظام حماية البيانات الشخصية.</p>
       </div>

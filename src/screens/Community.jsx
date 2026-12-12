@@ -4,6 +4,8 @@ import { CHALLENGE, RECIPES, USERS } from '../data.js';
 import { Avatar, Btn, Empty, LargeTitle, Photo, Segmented, Sheet, StatusBar, Toggle, Toolbar } from '../ui.jsx';
 import Icon from '../Icon.jsx';
 
+const fmtK = (n) => (n >= 1000 ? `${(n / 1000).toFixed(1)}k` : String(n));
+
 export function Community() {
   const { s, d, sheet, push, recipe } = useApp();
   const [tab, setTab] = useState('لك');
@@ -45,9 +47,10 @@ export function Community() {
                     {p.challenge && <button className="post-tag" onClick={() => push('challenge')}>{CHALLENGE.tag}</button>}
                   </div>
                 )}
-                <div className="post-actions">
+                <div className="post-actions" data-p="12 · التأثير الاجتماعي">
                   <button className={`act ${liked ? 'liked' : ''}`} onClick={() => d({ type: 'like', id: p.id })} aria-pressed={liked}><Icon name="heart" size={22} fill={liked} /> {p.likes + (liked ? 1 : 0)}</button>
                   <button className="act" onClick={() => sheet({ name: 'comments', id: p.id })}><Icon name="bubble" size={22} /> {p.comments.length}</button>
+                  <span className="act views" data-p="13 · التحقق الاجتماعي"><Icon name="eye" size={18} /> {fmtK(p.likes * 4 + 137)}</span>
                   <span className="spacer" />
                   <button className="act" aria-label="حفظ" onClick={() => rec && d({ type: 'save', id: rec.id })}><Icon name="bookmark" size={22} fill={rec && s.saved.includes(rec.id)} /></button>
                 </div>

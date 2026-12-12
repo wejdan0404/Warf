@@ -665,3 +665,50 @@ button.post-who { text-align: right; }
 .post-tag { background: none; padding: 0; border-radius: 0; margin: 0; font-size: 14px; font-weight: 500; }
 .post header { padding: 12px 14px 10px; }
 .post-body { gap: 8px; }
+
+/* ================= Persuasion features ================= */
+.slogan { color: var(--l2); font-weight: 500; font-size: 15px; }
+.slogan-line { display: flex; align-items: center; gap: 6px; color: var(--accent); font-size: 15px; font-weight: 500; margin-top: -14px; }
+.services { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.services button { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; color: var(--l1); }
+.services button span { width: 56px; height: 56px; border-radius: 18px; background: var(--g-bg-2); color: var(--accent); display: grid; place-items: center; transition: transform 0.15s; }
+.services button:active span { transform: scale(0.92); }
+.today-cap small .num { font-family: var(--num); font-weight: 600; }
+.place-card { width: 200px; flex: none; display: flex; flex-direction: column; gap: 4px; text-align: right; }
+.place-card .photo { height: 130px; }
+.place-card strong { font-size: 15px; } .place-card small { font-size: 12px; color: var(--l2); display: flex; align-items: center; gap: 3px; }
+.place-card .icon, .place-row em .icon, .star-i { color: var(--orange); }
+.place-row { display: flex; gap: 12px; align-items: center; padding: 12px; text-align: right; width: 100%; }
+.place-row img { width: 84px; height: 84px; border-radius: 16px; object-fit: cover; }
+.place-row span { display: flex; flex-direction: column; gap: 2px; }
+.place-row strong { font-size: 17px; } .place-row small { font-size: 13px; color: var(--l2); } .place-row em { font-style: normal; font-size: 13px; display: flex; gap: 4px; align-items: center; }
+.pill.static { display: inline-flex; align-items: center; cursor: default; }
+.story { display: flex; gap: 10px; padding: 14px 16px; border-radius: 20px; background: var(--accent-tint); color: var(--accent); }
+.story p { color: var(--l1); font-size: 15px; line-height: 24px; }
+.story cite { display: block; font-style: normal; color: var(--l2); font-size: 13px; margin-top: 4px; }
+.rc-text .star-i { display: inline; vertical-align: -1px; }
+.proof-row { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--l2); margin-top: -8px; }
+.proof-row span { display: inline-flex; align-items: center; gap: 5px; }
+.low { color: var(--red) !important; font-weight: 500; }
+.cl-main em.low { font-style: normal; font-size: 12px; }
+.act.views { font-size: 13px; color: var(--l3); }
+.badge-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.mini-badge { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 12px; background: var(--accent-tint); color: var(--accent); font-size: 12px; font-weight: 600; }
+.badges { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.bdg { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; padding: 14px 6px; border-radius: 20px; background: var(--g-bg-2); color: var(--l3); }
+.bdg span { width: 44px; height: 44px; border-radius: 50%; background: var(--f3); display: grid; place-items: center; }
+.bdg strong { font-size: 13px; color: var(--l2); } .bdg small { font-size: 11px; line-height: 15px; }
+.bdg.on { color: var(--accent); } .bdg.on span { background: var(--accent-tint); } .bdg.on strong { color: var(--l1); }
+.faq-chev { transform: rotate(-90deg); transition: transform 0.25s; }
+.faq-item.open .faq-chev { transform: rotate(90deg); }
+.faq-item + .faq-item { border-top: 0.5px solid var(--sep); }
+.faq-a { padding: 0 16px 14px; color: var(--l2); font-size: 15px; line-height: 24px; }
+.aside-persuade { margin-top: 16px; font-size: 14px; line-height: 1.7; color: var(--l2); }
+.aside-actions button.on { background: var(--orange); color: #fff; }
+
+/* Persuasion overlay (portfolio annotation mode) */
+.persuade [data-p] { position: relative; outline: 2px dashed var(--orange); outline-offset: 3px; border-radius: 14px; }
+.persuade [data-p]::after { content: attr(data-p); position: absolute; top: 4px; left: 4px; z-index: 40; max-width: 92%; padding: 3px 8px; border-radius: 9px; background: var(--orange); color: #fff; font: 600 11px/1.4 var(--font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2); }
+.persuade [data-p]::after { top: -12px; left: 8px; }
+.persuade .today-card[data-p]::after, .persuade .banner[data-p]::after, .persuade .h-scroll[data-p]::after, .persuade .group[data-p]::after, .persuade .group [data-p]::after, .persuade .post [data-p]::after { top: 6px; left: 6px; }
+.persuade .content > [data-p], .persuade .content-sheet > [data-p] { margin-top: 6px; }

@@ -2,13 +2,13 @@ import { useEffect, useState } from 'react';
 import { StoreProvider, useApp } from './store.jsx';
 import Icon from './Icon.jsx';
 import { Onboarding } from './screens/Onboarding.jsx';
-import { Home, RecipeDetail, Recipes, Saved } from './screens/Discover.jsx';
+import { Home, Place, Places, RecipeDetail, Recipes, Saved } from './screens/Discover.jsx';
 import { Brew, BrewSetup, Journal } from './screens/Brew.jsx';
 import { BlendBuilder, Blends, TasteRoute } from './screens/Taste.jsx';
 import { Challenge, Search, UserProfile } from './screens/Explore.jsx';
 import { CommentsSheet, Community, NewPostSheet } from './screens/Community.jsx';
 import { AddressSheet, Addresses, Cart, Checkout, OrderTrack, Product, ReviewSheet, Store, Success } from './screens/Shop.jsx';
-import { Appearance, Loyalty, Notifications, Orders, Privacy, Profile } from './screens/Me.jsx';
+import { Appearance, Help, Loyalty, Notifications, Orders, Privacy, Profile } from './screens/Me.jsx';
 
 const ROOTS = { home: Home, recipes: Recipes, community: Community, store: Store, profile: Profile };
 const ROUTES = {
@@ -16,9 +16,10 @@ const ROUTES = {
   taste: TasteRoute, blend: BlendBuilder, blends: Blends,
   search: Search, user: UserProfile, challenge: Challenge,
   product: Product, cart: Cart, checkout: Checkout, success: Success, order: OrderTrack, addresses: Addresses,
+  places: Places, place: Place, help: Help,
   loyalty: Loyalty, notifications: Notifications, orders: Orders, appearance: Appearance, privacy: Privacy,
 };
-const NO_TABS = new Set(['recipe', 'setup', 'brew', 'taste', 'blend', 'challenge', 'search', 'product', 'cart', 'checkout', 'success']);
+const NO_TABS = new Set(['recipe', 'setup', 'brew', 'taste', 'blend', 'challenge', 'place', 'search', 'product', 'cart', 'checkout', 'success']);
 const TABS = [
   ['home', 'الرئيسية', 'house'],
   ['recipes', 'الوصفات', 'book'],
@@ -67,7 +68,7 @@ function Phone() {
   const showTabs = s.onboarded && !(top && NO_TABS.has(top.name));
   return (
     <div className="device">
-      <div className="viewport">
+      <div className={`viewport ${s.persuade ? 'persuade' : ''}`}>
         {!s.onboarded ? (
           <Onboarding />
         ) : (
@@ -98,6 +99,7 @@ function Aside() {
         <li><b>2024</b> مشروع جامعي لفريق من أربع طالبات في تخصص تفاعل الإنسان مع الحاسب، قدت فيه البحث والنماذج والاختبار.</li>
         <li><b>2026</b> إعادة تصميم فردية بأسلوب Apple (iOS 26) مبنية على نتائج اختبار قابلية الاستخدام.</li>
       </ul>
+      <p className="aside-persuade">طبّقنا الـ30 أسلوب إقناع من مقرر تقنيات الإقناع. اضغط «أظهر أساليب الإقناع» عشان يظهر رقم كل أسلوب واسمه على مكانه في الشاشات.</p>
       <div className="aside-hint">
         <b>جرّب:</b>
         <ul>
@@ -110,6 +112,7 @@ function Aside() {
       <div className="aside-actions">
         <button onClick={() => d({ type: 'theme', theme: s.theme === 'dark' ? 'light' : 'dark' })}><Icon name="moon" size={18} /> {s.theme === 'dark' ? 'الوضع الفاتح' : 'الوضع الداكن'}</button>
         <button onClick={() => d({ type: 'reset' })}><Icon name="reset" size={18} /> ابدأ من جديد</button>
+        <button className={s.persuade ? 'on' : ''} aria-pressed={s.persuade} onClick={() => d({ type: 'persuade' })}><Icon name="sparkle" size={18} /> {s.persuade ? 'أخفِ أساليب الإقناع' : 'أظهر أساليب الإقناع'}</button>
       </div>
       <p className="aside-fine">نموذج تفاعلي للعرض. الأسعار والمحتوى تجريبية، وما فيه دفع حقيقي.</p>
     </aside>

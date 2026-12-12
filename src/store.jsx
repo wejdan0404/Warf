@@ -36,6 +36,8 @@ const initial = {
   recent: ['ورد'],
   challenge: { joined: null, claimed: false },
   sound: true,
+  privateAcct: false,
+  persuade: false,
 };
 
 function load() {
@@ -146,6 +148,10 @@ function reducer(s, a) {
       return { ...s, challenge: { ...s.challenge, joined: Date.now() } };
     case 'claim':
       return { ...s, challenge: { ...s.challenge, claimed: true }, points: s.points + CHALLENGE.reward };
+    case 'private':
+      return { ...s, privateAcct: !s.privateAcct };
+    case 'persuade':
+      return { ...s, persuade: !s.persuade };
     case 'sound':
       return { ...s, sound: !s.sound };
     default:

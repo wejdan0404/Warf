@@ -1,8 +1,8 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { challengeProgress, useApp } from '../store.jsx';
-import { CHALLENGE, RECIPES, productForRecipe, recommend, sar } from '../data.js';
+import { CHALLENGE, PLACES, RECIPES, SLOGAN, productForRecipe, recommend, sar } from '../data.js';
 import { cupsText, defaultCfg, peopleText, scale } from '../brew.js';
-import { BackButton, Btn, BottomBar, Empty, Glass, LargeTitle, Photo, Pills, SearchField, SectionHead, Segmented, StatusBar, StepText, Stepper, Toolbar } from '../ui.jsx';
+import { BackButton, Btn, BottomBar, Empty, Stars, Glass, LargeTitle, Photo, Pills, Row, SearchField, SectionHead, Segmented, StatusBar, StepText, Stepper, Toolbar } from '../ui.jsx';
 import Icon from '../Icon.jsx';
 
 const today = () => new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date());
@@ -20,13 +20,19 @@ export function Home() {
       <div className="content">
         <Toolbar start={<><Glass icon="bell" label="الإشعارات" onClick={() => push('notifications')} /><Glass icon="search" label="بحث" onClick={() => push('search')} /></>} />
         <LargeTitle title="اليوم" eyebrow={today()} />
-        <button className="today-card" onClick={() => push('recipe', { id: hero.id })}>
+        <p className="slogan-line" data-p="5 · تأطير الشعار"><Icon name="leaf" size={15} /> {SLOGAN}</p>
+        <nav className="services" data-p="7 · المسار المركزي" aria-label="خدمات ورف">
+          {[['book', 'الوصفات', () => d({ type: 'goTab', tab: 'recipes' })], ['people', 'المجتمع', () => d({ type: 'goTab', tab: 'community' })], ['bag', 'المتجر', () => d({ type: 'goTab', tab: 'store' })], ['mappin', 'أماكن', () => push('places')]].map(([ic, l, fn]) => (
+            <button key={l} onClick={fn}><span><Icon name={ic} size={22} /></span>{l}</button>
+          ))}
+        </nav>
+        <button className="today-card" onClick={() => push('recipe', { id: hero.id })} data-p="6 · التحقق الاجتماعي + الندرة">
           <img src={hero.photo} alt="" />
           <span className="today-scrim" />
           <span className="today-cap">
-            <small>وصفة اليوم</small>
+            <small><Countdown /></small>
             <strong>{hero.title}</strong>
-            <em>{hero.minutes} دقائق · {hero.level} · الأكثر تجربةً في المجتمع هذا الأسبوع</em>
+            <em>جرّبها {hero.tries.toLocaleString('en')} شخص هذا الأسبوع · {hero.minutes} دقائق</em>
           </span>
         </button>
         {cont && (
@@ -75,6 +81,16 @@ export function Home() {
           <Icon name="chev" size={18} className="muted" />
         </button>
 
+        <SectionHead title="أماكن تزورها" action="عرض الكل" onAction={() => push('places')} />
+        <div className="h-scroll" data-p="8 · التأطير بالقيمة">
+          {PLACES.map((pl) => (
+            <button key={pl.id} className="place-card" onClick={() => push('place', { id: pl.id })}>
+              <Photo src={pl.photo} className="r20" />
+              <strong>{pl.name}</strong>
+              <small><Icon name="star" size={11} /> {pl.rating} · {pl.dist}</small>
+            </button>
+          ))}
+        </div>
         <SectionHead title="تعلّم من المجتمع" action="عرض الكل" onAction={() => d({ type: 'goTab', tab: 'community' })} />
         <div className="h-scroll">
           {feed.map((p) => (
@@ -105,7 +121,7 @@ export function Recipes() {
         <Toolbar start={<Glass icon="bookmark" label="المحفوظات" onClick={() => push('saved')} />} end={<Glass icon="plus" label="خلطة جديدة" onClick={() => push('blend')} />} />
         <LargeTitle title="الوصفات" />
         <SearchField value={q} onChange={setQ} placeholder="ابحث عن وصفة أو مكوّن أو نكهة" />
-        <Pills items={s.blends.length ? [FILTERS[0], 'خلطاتي', ...FILTERS.slice(1)] : FILTERS} value={f} onChange={setF} />
+        <div data-p="10 · المسار المركزي"><Pills items={s.blends.length ? [FILTERS[0], 'خلطاتي', ...FILTERS.slice(1)] : FILTERS} value={f} onChange={setF} /></div>
         {!q && f === 'الكل' && (
           <button className="blend-cta" onClick={() => push('blend')}>
             <span className="bc-art"><Icon name="sliders" size={26} /></span>
@@ -138,7 +154,7 @@ export function RecipeCard({ r, saved, onSave, onOpen }) {
       </button>
       <button className="rc-text" onClick={onOpen}>
         <strong>{r.title}</strong>
-        <small>{r.minutes} د · {r.level}</small>
+        <small>{r.rating ? <><Icon name="star" size={11} className="star-i" /> {r.rating} · </> : null}{r.minutes} د · {r.level}</small>
       </button>
     </article>
   );
@@ -168,7 +184,12 @@ export function RecipeDetail({ id }) {
         <div className="tb-end"><BackButton /></div>
       </div>
       <div className="content-sheet">
-        <header className="dt-head"><h1>{r.title}</h1><p>{r.custom ? 'خلطتك الخاصة' : `وصفة من ${r.author} · مجتمع ورف`}</p></header>
+        <header className="dt-head">
+          <h1>{r.title}</h1>
+          <p>{r.custom ? 'خلطتك الخاصة' : `وصفة من ${r.author} · مجتمع ورف`}</p>
+          {r.rating && <span className="rating" data-p="11 · التحقق الاجتماعي"><Stars value={r.rating} /><small>{r.rating} · جرّبها {r.tries.toLocaleString('en')} شخص</small></span>}
+        </header>
+        {r.story && <blockquote className="story" data-p="9 · السرد القصصي"><Icon name="bubble" size={16} /><p>{r.story}<cite>— {r.author}</cite></p></blockquote>}
         <div className="stats">
           <div><small>الوقت</small><strong>{r.minutes} د</strong></div>
           <div><small>الحرارة</small><strong>{r.temp}°</strong></div>
@@ -213,20 +234,86 @@ export function RecipeDetail({ id }) {
 }
 
 export function Saved() {
-  const { s, d, push, recipe } = useApp();
+  const { s, d, push, recipe, sheet } = useApp();
+  const [tab, setTab] = useState('المحفوظات');
   const list = s.saved.map((id) => recipe(id)).filter(Boolean);
+  const liked = s.posts.filter((p) => s.liked.includes(p.id));
   return (
     <div className="screen">
       <StatusBar />
       <div className="content">
         <Toolbar end={<BackButton />} />
         <LargeTitle title="المحفوظات" />
-        {list.length ? (
-          <div className="grid">{list.map((r) => <RecipeCard key={r.id} r={r} saved onSave={() => d({ type: 'save', id: r.id })} onOpen={() => push('recipe', { id: r.id })} />)}</div>
+        <Segmented label="المحفوظات والإعجابات" items={['المحفوظات', 'الإعجابات']} value={tab} onChange={setTab} />
+        {tab === 'المحفوظات' ? (
+          list.length ? (
+            <div className="grid" data-p="26 · الالتزام">{list.map((r) => <RecipeCard key={r.id} r={r} saved onSave={() => d({ type: 'save', id: r.id })} onOpen={() => push('recipe', { id: r.id })} />)}</div>
+          ) : (
+            <Empty icon="bookmark" title="ما حفظت شي للحين" text="اضغط على علامة الحفظ في أي وصفة وبتلقاها هنا." action="تصفّح الوصفات" onAction={() => d({ type: 'goTab', tab: 'recipes' })} />
+          )
+        ) : liked.length ? (
+          <>
+            <p className="note" data-p="27 · المعاملة بالمثل"><Icon name="heart" size={15} /> أعجبك {liked.length} منشور. ردّ الإعجاب بتعليق يشجّع أصحابها يشاركون أكثر.</p>
+            <div className="photo-grid">{liked.map((p) => <button key={p.id} onClick={() => sheet({ name: 'comments', id: p.id })} aria-label={p.text}><img src={p.photo} alt="" /><span className="pg-name">{p.name}</span></button>)}</div>
+          </>
         ) : (
-          <Empty icon="bookmark" title="ما حفظت شي للحين" text="اضغط على علامة الحفظ في أي وصفة وبتلقاها هنا." action="تصفّح الوصفات" onAction={() => d({ type: 'goTab', tab: 'recipes' })} />
+          <Empty icon="heart" title="ما أعجبك شي للحين" text="اضغط على القلب في أي منشور بالمجتمع وبتلقاه هنا." action="افتح المجتمع" onAction={() => d({ type: 'goTab', tab: 'community' })} />
         )}
       </div>
+    </div>
+  );
+}
+
+function Countdown() {
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
+  const end = new Date(now); end.setHours(24, 0, 0, 0);
+  const left = Math.max(0, Math.floor((end - now) / 1000));
+  const hh = String(Math.floor(left / 3600)).padStart(2, '0'), mm = String(Math.floor((left % 3600) / 60)).padStart(2, '0'), ss = String(left % 60).padStart(2, '0');
+  return <>وصفة اليوم · تتغيّر بعد <b className="num" dir="ltr">{hh}:{mm}:{ss}</b></>;
+}
+
+export function Places() {
+  const { push } = useApp();
+  return (
+    <div className="screen">
+      <StatusBar />
+      <div className="content">
+        <Toolbar end={<BackButton />} />
+        <LargeTitle title="أماكن تزورها" sub="مقاهي وجلسات شاي اختارها مجتمع ورف." />
+        <div className="stack" data-p="8 · التأطير بالقيمة">
+          {PLACES.map((pl) => (
+            <button key={pl.id} className="place-row card" onClick={() => push('place', { id: pl.id })}>
+              <img src={pl.photo} alt="" />
+              <span><strong>{pl.name}</strong><small>{pl.area} · {pl.dist}</small><em><Icon name="star" size={12} /> {pl.rating} ({pl.reviews})</em></span>
+            </button>
+          ))}
+        </div>
+        <p className="fine">الأماكن في هذا النموذج تجريبية.</p>
+      </div>
+    </div>
+  );
+}
+
+export function Place({ id }) {
+  const { toast } = useApp();
+  const pl = PLACES.find((x) => x.id === id);
+  return (
+    <div className="screen bg-plain">
+      <div className="hero short"><img src={pl.photo} alt={pl.name} /></div>
+      <StatusBar onMedia />
+      <div className="float-toolbar"><div className="tb-start" /><div className="tb-end"><BackButton /></div></div>
+      <div className="content-sheet">
+        <header className="dt-head"><h1>{pl.name}</h1><p>{pl.area}</p><span className="rating"><Stars value={pl.rating} /><small>{pl.rating} · {pl.reviews} تقييم</small></span></header>
+        <p className="body-text">{pl.desc}</p>
+        <div className="chips-wrap">{pl.tags.map((t) => <span key={t} className="pill static">{t}</span>)}</div>
+        <div className="group">
+          <Row icon="clock" title="أوقات العمل" sub={pl.hours} />
+          <Row icon="mappin" title="المسافة" value={pl.dist} />
+        </div>
+        <p className="fine">مكان تجريبي في هذا النموذج.</p>
+      </div>
+      <BottomBar><Btn block icon="mappin" onClick={() => toast('الخرائط غير مفعّلة في النموذج')}>الاتجاهات</Btn></BottomBar>
     </div>
   );
 }

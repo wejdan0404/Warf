@@ -42,17 +42,17 @@ export function Search() {
               </>
             )}
             <div className="section-head"><h2>جرّب تبحث عن</h2></div>
-            <div className="chips-wrap">{SUGGEST.map((x) => <button key={x} className="pill" onClick={() => setQ(x)}>{x}</button>)}</div>
+            <div className="chips-wrap" data-p="17 · جذب الانتباه">{SUGGEST.map((x) => <button key={x} className="pill" onClick={() => setQ(x)}>{x}</button>)}</div>
           </>
         ) : res.n === 0 ? (
           <Empty icon="search" title={`ما لقينا «${t}»`} text="جرّب كلمة أقصر، أو ابحث باسم مكوّن مثل «ورد» أو «نعناع»." />
         ) : (
-          <>
+          <div className="stack results" data-p="15 · المسار المركزي · 16 · التأثير البصري">
             {res.recipes.length > 0 && <ResultGroup title="الوصفات" count={res.recipes.length}>{res.recipes.map((r) => <button key={r.id} className="res-row" onClick={() => go(() => push('recipe', { id: r.id }))}><img src={r.photo} alt="" /><span><strong>{r.title}</strong><small>{r.minutes} د · {r.level}{r.custom ? ' · خلطتك' : ''}</small></span></button>)}</ResultGroup>}
             {res.products.length > 0 && <ResultGroup title="المتجر" count={res.products.length}>{res.products.map((p) => <button key={p.id} className="res-row" onClick={() => go(() => d({ type: 'goTab', tab: 'store', route: { name: 'product', params: { id: p.id } } }))}><img src={p.photo} alt="" /><span><strong>{p.title}</strong><small>{p.sub} · {sar(p.price)}</small></span></button>)}</ResultGroup>}
             {res.people.length > 0 && <ResultGroup title="الأعضاء" count={res.people.length}>{res.people.map((n) => <button key={n} className="res-row" onClick={() => go(() => push('user', { name: n }))}><Avatar name={n} size={48} /><span><strong>{n}</strong><small>{USERS[n].city} · {USERS[n].followers.toLocaleString('en')} متابِع</small></span></button>)}</ResultGroup>}
             {res.posts.length > 0 && <ResultGroup title="المنشورات" count={res.posts.length}>{res.posts.map((p) => <button key={p.id} className="res-row" onClick={() => go(() => d({ type: 'goTab', tab: 'community' }))}><img src={p.photo} alt="" /><span><strong>{p.name}</strong><small>{p.text.slice(0, 60)}…</small></span></button>)}</ResultGroup>}
-          </>
+          </div>
         )}
       </div>
     </div>
@@ -85,7 +85,7 @@ export function UserProfile({ name }) {
           <h1>{name}</h1>
           <small><Icon name="mappin" size={13} /> {u.city}</small>
           <p>{u.bio}</p>
-          <div className="pc-stats">
+          <div className="pc-stats" data-p="13 · التحقق الاجتماعي">
             <div><b>{posts.length}</b><small>المنشورات</small></div>
             <div><b>{(u.followers + (following ? 1 : 0)).toLocaleString('en')}</b><small>المتابِعون</small></div>
             <div><b>{u.following}</b><small>تتابعهم</small></div>

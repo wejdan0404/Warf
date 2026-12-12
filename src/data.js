@@ -11,7 +11,7 @@ export { img };
 export const RECIPES = [
   {
     id: 'butterfly',
-    title: 'لاتيه زهرة البازلاء المثلّج',
+    title: 'لاتيه الشاي الأزرق المثلّج',
     photo: img('butterfly'), ingPhoto: img('ing-butterfly'),
     minutes: 10, level: 'سهلة', type: 'مثلّج', author: 'نورة',
     base: 1, temp: 100,
@@ -19,14 +19,14 @@ export const RECIPES = [
     vessels: { cup: 'الكوب', pot: 'الدورق' },
     vesselLabels: { cup: 'أكواب فردية', pot: 'دورق للمشاركة' },
     ingredients: [
-      { k: 'flower', n: 'زهور البازلاء المجففة', a: 1, u: 'ملعقة كبيرة', role: 'tea' },
+      { k: 'flower', n: 'زهور الشاي الأزرق المجففة', a: 1, u: 'ملعقة كبيرة', role: 'tea' },
       { k: 'water', n: 'ماء مغلي', a: 240, u: 'مل', role: 'water' },
       { k: 'milk', n: 'حليب بارد', a: 120, u: 'مل', role: 'milk' },
       { k: 'honey', n: 'عسل', a: 1.5, u: 'ملعقة صغيرة', role: 'sweet' },
       { k: 'ice', n: 'ثلج', role: 'opt', text: 'حسب الرغبة' },
     ],
     steps: [
-      { t: 'انقع {flower} من زهور البازلاء في {water} من الماء المغلي.', tip: 'انتظر حتى يصير لون الماء أزرق غامق، ثم صفّه واتركه يبرد.', seconds: 300, steep: true, temp: true },
+      { t: 'انقع {flower} من زهور الشاي الأزرق في {water} من الماء المغلي.', tip: 'انتظر حتى يصير لون الماء أزرق غامق، ثم صفّه واتركه يبرد.', seconds: 300, steep: true, temp: true },
       { t: 'حلِّ الشاي بـ{honey} من العسل وهو دافئ.', tip: 'العسل يذوب أسرع في الشاي الدافئ.', if: 'honey' },
       { t: 'املأ {vessel} بالثلج واسكب {milk} من الحليب البارد.', tip: 'الحليب كامل الدسم يعطي طبقات أوضح.' },
       { t: 'اسكب الشاي ببطء فوق الحليب لتظهر الطبقات البنفسجية.', tip: 'اسكب فوق ظهر ملعقة لطبقات أنعم.' },
@@ -291,11 +291,11 @@ export const POSTS = [
   { id: 'post7', name: 'لمى', time: 'قبل 6 ساعات', photo: img('post-book'), text: 'أجواء المطر تحتاج بابونج بالعسل ورواية.', likes: 298, recipe: 'jars', comments: [] },
   { id: 'post2', name: 'سارة', time: 'أمس', photo: img('matcha'), text: 'جرّبت وصفة الماتشا من قسم الوصفات، والنتيجة أنعم بكثير من المرة الأولى.', likes: 590, recipe: 'matcha',
     comments: [{ name: 'نورة', text: 'السر في النخل 👌' }] },
-  { id: 'post8', name: 'خالد', time: 'أمس', photo: img('post-iced'), text: 'لاتيه البازلاء بالليمون: الحموضة تقلب اللون من البنفسجي للوردي. تجربة ممتعة مع الضيوف.', likes: 421, recipe: 'butterfly', comments: [{ name: 'ريم', text: 'الألوان رهيبة 😍' }] },
+  { id: 'post8', name: 'خالد', time: 'أمس', photo: img('post-iced'), text: 'لاتيه الشاي الأزرق بالليمون: الحموضة تقلب اللون من البنفسجي للوردي. تجربة ممتعة مع الضيوف.', likes: 421, recipe: 'butterfly', comments: [{ name: 'ريم', text: 'الألوان رهيبة 😍' }] },
   { id: 'post9', name: 'تركي', time: 'أمس', photo: img('post-breakfast'), text: 'فطور الجمعة مع إبريق شاي بالورد.', likes: 189, recipe: 'rose', comments: [] },
   { id: 'post10', name: 'نورة', time: 'قبل يومين', photo: img('post-majlis'), text: 'جلسة الضيوف الليلة: شاي أحمر وتمر. أبسط ضيافة وأحلاها.', likes: 655, recipe: 'rose', comments: [{ name: 'فيصل', text: 'ضيافة على أصولها' }] },
   { id: 'post11', name: 'سارة', time: 'قبل 3 أيام', photo: img('post-balcony'), text: 'كوب شاي أسود وقت الغروب من البلكونة.', likes: 377, recipe: null, comments: [] },
-  { id: 'post3', name: 'ريم', time: 'قبل يومين', photo: img('butterfly'), text: 'لاتيه البازلاء طلع بطبقات مثل الصورة بالضبط. سكبت الشاي على ظهر الملعقة مثل ما قالت الوصفة.', likes: 231, recipe: 'butterfly', comments: [] },
+  { id: 'post3', name: 'ريم', time: 'قبل يومين', photo: img('butterfly'), text: 'لاتيه الشاي الأزرق طلع بطبقات مثل الصورة بالضبط. سكبت الشاي على ظهر الملعقة مثل ما قالت الوصفة.', likes: 231, recipe: 'butterfly', comments: [] },
 ];
 
 export const NOTIFICATIONS = [
@@ -415,3 +415,35 @@ export const productById = (id) => PRODUCTS.find((p) => p.id === id);
 export const findRecipe = (id, blends = []) => RECIPES.find((r) => r.id === id) || blends.find((r) => r.id === id);
 export const recipeById = (id) => RECIPES.find((r) => r.id === id);
 export const productForRecipe = (id) => PRODUCTS.find((p) => p.recipe === id);
+
+/* ---------- Persuasion content (from the Persuasive Techniques course) ---------- */
+export const SLOGAN = 'الشاي إكسير الحياة';
+const RECIPE_EXTRA = {
+  butterfly: { rating: 4.8, tries: 1240, story: 'حضّرتها نورة أول مرة لضيوفها، ولما شافوا اللون يتغيّر قدّامهم صارت تنطلب منها كل جمعة. سرّها في السكب البطيء.' },
+  rose: { rating: 4.7, tries: 860, story: 'شاي الضيافة في بيت سارة. تقول إن رشة الهيل هي اللي تخلّي الضيوف يسألون عن الوصفة.' },
+  matcha: { rating: 4.6, tries: 530, story: 'تعلّمتها سارة من فيديوهات التحضير الياباني، وجرّبت عشر مرات قبل ما تطلع الرغوة صح.' },
+  blackcurrant: { rating: 4.9, tries: 2100, story: 'منقوع بدون كافيين تشربه نورة بالليل ساخن، وفي الصيف تسكبه على الثلج.' },
+  jars: { rating: 4.5, tries: 410, story: 'خلطة جمعتها نورة من برطمانات مطبخها: بابونج للهدوء، وورد للريحة، ونعناع للانتعاش.' },
+  karak: { rating: 4.9, tries: 3120, story: 'كرك فيصل اللي يسويه لأصحابه بعد الدوام. يقول إن الفرق كله في الغلي على نار هادئة.' },
+  mint: { rating: 4.7, tries: 980, story: 'رفيق عبدالله في الكشتات: يحضّره في البيت ويحطه في الترمس، ويوصل حار للآخر.' },
+  ginger: { rating: 4.6, tries: 640, story: 'تسوّيه لمى في أيام البرد، وتضيف العسل بعد ما يبرد شوي عشان يحافظ على طعمه.' },
+  hibiscus: { rating: 4.8, tries: 1530, story: 'مشروب خالد في الصيف. لونه الأحمر يلفت أي سفرة، وما فيه كافيين.' },
+};
+RECIPES.forEach((r) => Object.assign(r, RECIPE_EXTRA[r.id] || {}));
+
+const STOCK = { 'p-rose': [12, 86], 'p-blackcurrant': [4, 140], 'p-herbs': [3, 38], 'p-matcha': [9, 52], 'p-karak': [20, 210], 'p-hibiscus': [6, 64], 'p-teapot': [2, 27], 'p-matchaset': [5, 19], 'p-honey': [7, 45], 'p-gift': [3, 33] };
+PRODUCTS.forEach((p) => { [p.stock, p.weekly] = STOCK[p.id] || [10, 20]; });
+
+export const PLACES = [
+  { id: 'pl1', name: 'بيت الشاي', area: 'جدة · حي الروضة', photo: img('post-majlis'), rating: 4.8, reviews: 320, hours: 'من 4 العصر إلى 12 الليل', dist: '2.1 كم', desc: 'جلسات أرضية هادئة، وشاي أحمر بالنعناع يقدّم مع التمر.', tags: ['جلسات عائلية', 'شاي أحمر', 'تمر'] },
+  { id: 'pl2', name: 'سطح الغروب', area: 'جدة · الحمراء', photo: img('post-balcony'), rating: 4.6, reviews: 184, hours: 'من 5 العصر إلى 1 الليل', dist: '4.8 كم', desc: 'جلسة على السطح بإطلالة وقت الغروب، وقائمة شاي أسود وكرك.', tags: ['إطلالة', 'كرك', 'شاي أسود'] },
+  { id: 'pl3', name: 'ركن الصباح', area: 'مكة · العزيزية', photo: img('post-breakfast'), rating: 4.7, reviews: 96, hours: 'من 6 الصبح إلى 12 الظهر', dist: '71 كم', desc: 'فطور بلدي مع إبريق شاي بالورد أو بالنعناع.', tags: ['فطور', 'شاي بالورد'] },
+];
+
+export const FAQ = [
+  ['كيف تتغيّر الكميات لعدد الأشخاص؟', 'من شاشة «جهّز التحضير» اختر عدد الأشخاص والأداة، ونحسب كل كمية في المكونات والخطوات تلقائياً.'],
+  ['كيف أكسب نقاط؟', 'نقطة لكل ريال في المتجر، و10 نقاط لكل وصفة تكملها أو منشور تشاركه، و5 لكل تقييم، و50 لتحدي الأسبوع.'],
+  ['هل أقدر أخلّي حسابي خاص؟', 'إيه، من «الخصوصية والبيانات» فعّل «حساب خاص»، وبيشوف منشوراتك اللي تتابعهم بس.'],
+  ['كيف أصنع خلطتي؟', 'من «الوصفات» اضغط + واختر القاعدة وحتى 3 إضافات، وتنحفظ كوصفة جاهزة للتحضير.'],
+  ['كم يأخذ التوصيل؟', 'داخل المدن الرئيسية عادة نفس اليوم أو اليوم اللي بعده، وتتابع الطلب لحظة بلحظة من «طلباتي».'],
+];

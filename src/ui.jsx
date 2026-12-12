@@ -87,10 +87,10 @@ export function Group({ children, className = '' }) {
   return <div className={`group ${className}`}>{children}</div>;
 }
 
-export function Row({ icon, title, sub, value, onClick, accessory = onClick ? 'chev' : null, children, dim, danger }) {
+export function Row({ icon, title, sub, value, onClick, accessory = onClick ? 'chev' : null, children, dim, danger, p }) {
   const Tag = onClick ? 'button' : 'div';
   return (
-    <Tag className={`row ${dim ? 'dim' : ''} ${danger ? 'danger' : ''}`} onClick={onClick}>
+    <Tag className={`row ${dim ? 'dim' : ''} ${danger ? 'danger' : ''}`} onClick={onClick} data-p={p}>
       {icon && <span className="tile"><Icon name={icon} size={18} /></span>}
       <span className="row-main">
         <span className="row-title">{title}</span>

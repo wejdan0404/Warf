@@ -29,7 +29,7 @@ export function Store() {
         <SearchField value={q} onChange={setQ} placeholder="ابحث عن شاي أو أعشاب أو أدوات" />
         <Pills items={STORE_CATS} value={cat} onChange={setCat} />
         {!q && cat === 'الكل' && (
-          <button className="banner" onClick={() => push('product', { id: 'p-blackcurrant' })}>
+          <button className="banner" data-p="14 · التأثير البصري" onClick={() => push('product', { id: 'p-blackcurrant' })}>
             <img src={`${import.meta.env.BASE_URL}img/banner.jpg`} alt="" />
             <span className="banner-scrim" />
             <span className="banner-text"><small>مختارات الشتاء</small><strong>منقوعات عشبية دافئة</strong><em>تسوّق الآن</em></span>
@@ -75,7 +75,11 @@ export function Product({ id }) {
           <h1>{p.title}</h1><p>{p.sub}</p>
           <button className="rating" onClick={() => setTab('التقييمات')}><Stars value={p.rating} /><small>{p.rating} · {p.reviews + (s.myReviews[id] ? 1 : 0)} تقييم</small></button>
         </header>
-        <div className="price-row"><strong className="price">{sar(p.price)}</strong><Stepper value={q} onChange={setQ} /></div>
+        <div className="price-row"><strong className="price">{sar(p.price)}</strong><Stepper value={q} onChange={(v) => setQ(Math.min(p.stock, v))} /></div>
+        <div className="proof-row">
+          <span data-p="18 · التحقق الاجتماعي"><Icon name="people" size={15} /> طلبه {p.weekly} شخص هذا الأسبوع</span>
+          {p.stock <= 5 && <span className="low" data-p="21 · التأطير بالخسارة"><Icon name="clock" size={15} /> باقي {p.stock} فقط</span>}
+        </div>
         <Segmented label="معلومات المنتج" items={tabs} value={tab} onChange={setTab} />
         {tab === 'الوصف' && (
           <>
@@ -137,7 +141,7 @@ export function Cart() {
               {t.lines.map(({ p, q }) => (
                 <div className="cart-line" key={p.id}>
                   <img src={p.photo} alt="" />
-                  <span className="cl-main"><strong>{p.title}</strong><small>{p.sub}</small><b>{sar(p.price * q)}</b></span>
+                  <span className="cl-main"><strong>{p.title}</strong><small><Icon name="star" size={11} className="star-i" /> {p.rating} · {p.sub}</small><b>{sar(p.price * q)}</b>{p.stock <= 5 && <em className="low" data-p="21 · التأطير بالخسارة">باقي {p.stock} فقط في المخزون</em>}</span>
                   <span className="cl-ctl">
                     <Stepper value={q} min={0} onChange={(v) => d({ type: 'cart', id: p.id, delta: v - q })} />
                     <button className="link danger small" onClick={() => d({ type: 'cartRemove', id: p.id })}><Icon name="trash" size={15} /> حذف</button>
@@ -146,7 +150,7 @@ export function Cart() {
               ))}
             </div>
             <div className="group">
-              <div className="row promo">
+              <div className="row promo" data-p="الحافز (المرحلة الأولى)">
                 <span className="tile"><Icon name="gift" size={18} /></span>
                 <input value={code} onChange={(e) => { setCode(e.target.value); setErr(''); if (s.promo) d({ type: 'promo', on: false }); }} placeholder="رمز الخصم" aria-label="رمز الخصم" dir="ltr" />
                 <Btn kind="plain" size="md" onClick={apply} disabled={!code.trim() || s.promo}>{s.promo ? 'مُطبّق' : 'تطبيق'}</Btn>
@@ -155,7 +159,8 @@ export function Cart() {
             {s.promo && <p className="note ok"><Icon name="check" size={15} /> تم تطبيق خصم {PROMO.pct}%</p>}
             {err && <p className="note err" role="alert">{err}</p>}
             <Summary t={t} />
-            <p className="note"><Icon name="rosette" size={15} /> ستحصل على {Math.floor(t.total)} نقطة في مكافآت ورف</p>
+            <p className="note" data-p="19 · المعاملة بالمثل · 20 · الرموز"><Icon name="rosette" size={15} /> ستحصل على {Math.floor(t.total)} نقطة في مكافآت ورف</p>
+            <p className="note" data-p="18 · التحقق الاجتماعي"><Icon name="people" size={15} /> {t.lines.reduce((n, l) => n + l.p.weekly, 0)} شخص طلبوا هذي المنتجات هذا الأسبوع</p>
           </>
         )}
       </div>
