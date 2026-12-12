@@ -20,7 +20,7 @@ export function Profile() {
         <Toolbar start={<Glass icon="bell" label="الإشعارات" onClick={() => push('notifications')} />} />
         <LargeTitle title="حسابي" />
         <div className="card profile-card">
-          <div className="pc-top"><Avatar name="هيا" size={64} /><span><strong>هيا</strong><small>عضو منذ 2025 · {TIERS[tierOf(s.points)].name}</small></span></div>
+          <div className="pc-top"><Avatar name="نور" size={64} /><span><strong>نور</strong><small>عضو منذ 2025 · {TIERS[tierOf(s.points)].name}</small></span></div>
           <div className="pc-stats">
             <div><b>{12 + myPosts}</b><small>المنشورات</small></div>
             <div><b>230</b><small>المتابِعون</small></div>

@@ -119,29 +119,142 @@ export const RECIPES = [
       { t: 'حلّها بـ{honey} من العسل.', tip: '', if: 'honey' },
     ],
   },
+  {
+    id: 'karak',
+    title: 'شاي كرك',
+    photo: img('karak'), ingPhoto: img('ing-karak'),
+    minutes: 12, level: 'سهلة', type: 'ساخن', author: 'فيصل',
+    base: 2, temp: 100,
+    flavors: ['قوي ومركّز'], caffeine: 'عادي', serve: 'ساخن',
+    vessels: { cup: 'الكوب', pot: 'القدر' },
+    vesselLabels: { cup: 'كوب لكل شخص', pot: 'قدر واحد للكل' },
+    ingredients: [
+      { k: 'tea', n: 'شاي أسود ناعم', a: 2, u: 'ملعقة صغيرة', role: 'tea' },
+      { k: 'cardamom', n: 'هيل مسحوق', a: 4, role: 'count', forms: ['حبة واحدة', 'حبتين', 'حبات', 'حبة'] },
+      { k: 'cinnamon', n: 'عود قرفة', a: 0.5, role: 'count', forms: ['عود واحد', 'عودين', 'أعواد', 'عود'] },
+      { k: 'water', n: 'ماء', a: 240, u: 'مل', role: 'water' },
+      { k: 'milk', n: 'حليب مبخّر', a: 160, u: 'مل', role: 'milk' },
+      { k: 'sugar', n: 'سكر', a: 3, u: 'ملعقة صغيرة', role: 'sweet' },
+      { k: 'saffron', n: 'زعفران', role: 'opt', text: 'رشة (اختياري)' },
+    ],
+    steps: [
+      { t: 'اغلِ {water} من الماء مع {cardamom} هيل و{cinnamon} من القرفة.', tip: 'اسحق الهيل قبل ما تضيفه عشان تطلع ريحته.', temp: true },
+      { t: 'أضف {tea} من الشاي واتركه يغلي على نار هادئة.', tip: 'كل ما طال الغلي صار اللون أغمق.', seconds: 180, steep: true },
+      { t: 'أضف {milk} من الحليب المبخّر واتركه يفور مرتين.', tip: 'ارفعه عن النار لحظة بين كل فورة.' },
+      { t: 'حلّه بـ{sugar} من السكر.', tip: '', if: 'sugar' },
+      { t: 'صفّه في {vessel} وقدّمه ساخناً.', tip: 'رشة زعفران فوق الكوب تعطيه لمسة ضيافة.' },
+    ],
+  },
+  {
+    id: 'mint',
+    title: 'شاي أخضر بالنعناع',
+    photo: img('mint'), ingPhoto: img('ing-mint'),
+    minutes: 6, level: 'سهلة', type: 'ساخن', author: 'عبدالله',
+    base: 2, temp: 90,
+    flavors: ['عشبي'], caffeine: 'قليل', serve: 'ساخن',
+    vessels: { cup: 'الكوب', pot: 'الإبريق' },
+    vesselLabels: { cup: 'كوب لكل شخص', pot: 'إبريق واحد' },
+    ingredients: [
+      { k: 'tea', n: 'شاي أخضر', a: 2, u: 'ملعقة صغيرة', role: 'tea' },
+      { k: 'mint', n: 'نعناع طازج', a: 6, role: 'count', forms: ['عود واحد', 'عودين', 'أعواد', 'عود'] },
+      { k: 'water', n: 'ماء', a: 480, u: 'مل', role: 'water' },
+      { k: 'sugar', n: 'سكر', a: 2, u: 'ملعقة صغيرة', role: 'sweet' },
+    ],
+    steps: [
+      { t: 'اشطف {tea} من الشاي الأخضر بقليل من الماء الحار، ثم تخلّص من الماء.', tip: 'هذي الخطوة تخفّف المرارة.' },
+      { t: 'ضع الشاي مع {mint} نعناع في {vessel}.', tip: '' },
+      { t: 'اسكب {water} من الماء واتركه ينقع.', tip: 'الماء المغلي يحرق الشاي الأخضر، خله يبرد دقيقة.', seconds: 150, steep: true, temp: true },
+      { t: 'حلّه بـ{sugar} من السكر.', tip: '', if: 'sugar' },
+    ],
+  },
+  {
+    id: 'ginger',
+    title: 'زنجبيل بالليمون والعسل',
+    photo: img('ginger'), ingPhoto: img('ing-ginger'),
+    minutes: 10, level: 'سهلة', type: 'أعشاب', author: 'لمى',
+    base: 1, temp: 100,
+    flavors: ['عشبي', 'فاكهي'], caffeine: 'بدون', serve: 'ساخن',
+    vessels: { cup: 'الكوب', pot: 'الإبريق' },
+    vesselLabels: { cup: 'كوب لكل شخص', pot: 'إبريق واحد' },
+    ingredients: [
+      { k: 'ginger', n: 'زنجبيل طازج', a: 4, role: 'count', forms: ['شريحة واحدة', 'شريحتين', 'شرائح', 'شريحة'] },
+      { k: 'water', n: 'ماء', a: 240, u: 'مل', role: 'water' },
+      { k: 'lemon', n: 'عصير ليمون', a: 1, u: 'ملعقة كبيرة', role: 'tea' },
+      { k: 'honey', n: 'عسل', a: 1, u: 'ملعقة صغيرة', role: 'sweet' },
+      { k: 'clove', n: 'قرنفل', role: 'opt', text: 'حبتين (اختياري)' },
+    ],
+    steps: [
+      { t: 'اغلِ {water} من الماء مع {ginger} زنجبيل.', tip: 'كل ما كانت الشرائح أرق صار الطعم أقوى.', temp: true },
+      { t: 'خفّف النار واتركه يغلي بهدوء.', tip: '', seconds: 300, steep: true },
+      { t: 'اسكبه في {vessel} وأضف {lemon} من عصير الليمون.', tip: '' },
+      { t: 'حلّه بـ{honey} من العسل بعد ما يبرد قليلاً.', tip: 'العسل يفقد نكهته في الماء المغلي.', if: 'honey' },
+    ],
+  },
+  {
+    id: 'hibiscus',
+    title: 'كركديه مثلّج بالبرتقال',
+    photo: img('hibiscus'), ingPhoto: img('ing-hibiscus'),
+    minutes: 15, level: 'سهلة', type: 'مثلّج', author: 'خالد',
+    base: 2, temp: 100,
+    flavors: ['فاكهي', 'زهري'], caffeine: 'بدون', serve: 'مثلّج',
+    vessels: { cup: 'الكوب', pot: 'الدورق' },
+    vesselLabels: { cup: 'أكواب فردية', pot: 'دورق للمشاركة' },
+    ingredients: [
+      { k: 'hibiscus', n: 'كركديه مجفف', a: 2, u: 'ملعقة كبيرة', role: 'tea' },
+      { k: 'water', n: 'ماء مغلي', a: 360, u: 'مل', role: 'water' },
+      { k: 'orange', n: 'برتقال', a: 2, role: 'count', forms: ['شريحة واحدة', 'شريحتين', 'شرائح', 'شريحة'] },
+      { k: 'honey', n: 'عسل', a: 2, u: 'ملعقة صغيرة', role: 'sweet' },
+      { k: 'ice', n: 'ثلج ونعناع', role: 'opt', text: 'للتقديم' },
+    ],
+    steps: [
+      { t: 'انقع {hibiscus} من الكركديه في {water} من الماء المغلي.', tip: 'يتحول للون الأحمر خلال دقيقة.', seconds: 300, steep: true, temp: true },
+      { t: 'صفّه واتركه يبرد.', tip: 'تقدر تحطه في الثلاجة ساعة.' },
+      { t: 'حلّه بـ{honey} من العسل.', tip: '', if: 'honey' },
+      { t: 'املأ {vessel} بالثلج و{orange} برتقال، واسكب الكركديه فوقها.', tip: 'زيّنه بورقة نعناع.' },
+    ],
+  },
 ];
 
 export const PRODUCTS = [
-  { id: 'p-rose', title: 'شاي أسود بالورد', sub: 'أوراق سائبة · 100 غ', price: 35, photo: img('rose'), reviews: 214, rating: 4.7, recipe: 'rose', temp: '95 درجة', steep: '3 دقائق', serve: 'ساخن', desc: 'شاي أسود مخلوط ببتلات الورد المجففة، بنكهة زهرية خفيفة تناسب الضيافة.' },
-  { id: 'p-blackcurrant', title: 'منقوع التوت الأسود', sub: 'أكياس شاي عشبية', price: 40, photo: img('blackcurrant'), reviews: 800, rating: 4.8, recipe: 'blackcurrant', temp: '95 درجة', steep: '5 دقائق', serve: 'ساخن أو مثلّج', desc: 'منقوع عشبي من الكركديه وأوراق التوت الأسود والتفاح وثمر الورد، بنكهة فاكهية حامضة قليلاً.' },
-  { id: 'p-herbs', title: 'علبة أعشاب منزلية', sub: 'بابونج · ورد · نعناع', price: 55, photo: img('jars'), reviews: 96, rating: 4.5, recipe: 'jars', temp: '100 درجة', steep: '7 دقائق', serve: 'ساخن', desc: 'ثلاث برطمانات صغيرة لتجهيز خلطتك الخاصة في البيت.' },
-  { id: 'p-matcha', title: 'ماتشا للتحضير', sub: 'مسحوق · 30 غ', price: 65, photo: img('matcha'), reviews: 132, rating: 4.6, recipe: 'matcha', temp: '80 درجة', steep: 'بدون نقع', serve: 'ساخن أو لاتيه', desc: 'ماتشا ناعمة للتحضير التقليدي بالمخفقة أو لعمل اللاتيه.' },
+  { id: 'p-rose', cat: 'شاي', title: 'شاي أسود بالورد', sub: 'أوراق سائبة · 100 غ', price: 35, photo: img('rose'), reviews: 214, rating: 4.7, recipe: 'rose', temp: '95 درجة', steep: '3 دقائق', serve: 'ساخن', desc: 'شاي أسود مخلوط ببتلات الورد المجففة، بنكهة زهرية خفيفة تناسب الضيافة.' },
+  { id: 'p-blackcurrant', cat: 'أعشاب', title: 'منقوع التوت الأسود', sub: 'أكياس شاي عشبية', price: 40, photo: img('blackcurrant'), reviews: 800, rating: 4.8, recipe: 'blackcurrant', temp: '95 درجة', steep: '5 دقائق', serve: 'ساخن أو مثلّج', desc: 'منقوع عشبي من الكركديه وأوراق التوت الأسود والتفاح وثمر الورد، بنكهة فاكهية حامضة قليلاً.' },
+  { id: 'p-herbs', cat: 'أعشاب', title: 'علبة أعشاب منزلية', sub: 'بابونج · ورد · نعناع', price: 55, photo: img('jars'), reviews: 96, rating: 4.5, recipe: 'jars', temp: '100 درجة', steep: '7 دقائق', serve: 'ساخن', desc: 'ثلاث برطمانات صغيرة لتجهيز خلطتك الخاصة في البيت.' },
+  { id: 'p-matcha', cat: 'شاي', title: 'ماتشا للتحضير', sub: 'مسحوق · 30 غ', price: 65, photo: img('matcha'), reviews: 132, rating: 4.6, recipe: 'matcha', temp: '80 درجة', steep: 'بدون نقع', serve: 'ساخن أو لاتيه', desc: 'ماتشا ناعمة للتحضير التقليدي بالمخفقة أو لعمل اللاتيه.' },
+  { id: 'p-karak', cat: 'شاي', title: 'خلطة الكرك', sub: 'شاي وهيل وقرفة · 150 غ', price: 30, photo: img('ing-karak'), reviews: 342, rating: 4.8, recipe: 'karak', temp: 'غلي', steep: '3 دقائق غلي', serve: 'ساخن بالحليب', desc: 'شاي أسود ناعم مخلوط مسبقاً بالهيل والقرفة، جاهز للكرك في البيت.' },
+  { id: 'p-hibiscus', cat: 'أعشاب', title: 'كركديه مجفف', sub: 'زهور كاملة · 100 غ', price: 25, photo: img('hibiscus'), reviews: 157, rating: 4.6, recipe: 'hibiscus', temp: '100 درجة', steep: '5 دقائق', serve: 'مثلّج أو ساخن', desc: 'زهور كركديه كاملة بنكهة حامضة منعشة ولون أحمر عميق. بدون كافيين.' },
+  { id: 'p-teapot', cat: 'أدوات', title: 'إبريق زجاجي بمصفاة', sub: 'زجاج مقاوم للحرارة · 800 مل', price: 89, photo: img('p-teapot'), reviews: 211, rating: 4.7, recipe: 'rose', gallery: ['rose', 'jars'], desc: 'إبريق شفاف تشوف فيه لون الشاي وهو ينقع، مع مصفاة زجاجية تُرفع بسهولة. يكفي 4 أكواب.' },
+  { id: 'p-matchaset', cat: 'أدوات', title: 'طقم الماتشا', sub: 'مخفقة · ملعقة · وعاء', price: 120, photo: img('p-matchaset'), reviews: 74, rating: 4.9, recipe: 'matcha', gallery: ['matcha', 'ing-matcha'], desc: 'كل اللي تحتاجه للماتشا التقليدية: مخفقة خيزران بمسند، ملعقة قياس، ووعاء خزفي.' },
+  { id: 'p-honey', cat: 'إضافات', title: 'عسل سدر', sub: 'برطمان · 250 غ', price: 75, photo: img('p-honey'), reviews: 188, rating: 4.8, recipe: 'ginger', gallery: ['ginger', 'ing-ginger'], desc: 'عسل سدر بطعم غني، مناسب لتحلية الشاي والأعشاب بعد ما تبرد قليلاً.' },
+  { id: 'p-gift', cat: 'هدايا', title: 'صندوق هدية ورف', sub: '3 علب شاي · ورد مجفف', price: 149, photo: img('p-gift'), reviews: 63, rating: 4.9, recipe: 'jars', gallery: ['jars', 'rose'], desc: 'صندوق مختار فيه ثلاث علب: شاي بالورد، منقوع التوت الأسود، وخلطة أعشاب. مع بطاقة تكتب فيها إهداءك.' },
 ];
+export const STORE_CATS = ['الكل', 'شاي', 'أعشاب', 'أدوات', 'إضافات', 'هدايا'];
 
 export const REVIEWS = {
   'p-rose': [
     { name: 'لمى', stars: 5, text: 'ريحة الورد واضحة بس مو طاغية. صار شاي الضيوف عندنا.', date: 'قبل أسبوع' },
-    { name: 'عبير', stars: 4, text: 'طعمه حلو، بس أفضّل أنقعه دقيقتين بدل ثلاث.', date: 'قبل أسبوعين' },
+    { name: 'سعود', stars: 4, text: 'طعمه حلو، بس أفضّل أنقعه دقيقتين بدل ثلاث.', date: 'قبل أسبوعين' },
   ],
   'p-blackcurrant': [
     { name: 'هيفاء', stars: 5, text: 'مثلّج في الصيف ولا أروع. لونه يجنن.', date: 'قبل 3 أيام' },
-    { name: 'منيرة', stars: 5, text: 'بدون كافيين وأشربه بالليل براحتي.', date: 'قبل أسبوع' },
-    { name: 'دانة', stars: 4, text: 'حامض شوي، أضيف له عسل.', date: 'قبل شهر' },
+    { name: 'ماجد', stars: 5, text: 'بدون كافيين وأشربه بالليل براحتي.', date: 'قبل أسبوع' },
+    { name: 'فهد', stars: 4, text: 'حامض شوي، أضيف له عسل.', date: 'قبل شهر' },
   ],
   'p-herbs': [{ name: 'أمل', stars: 4, text: 'البرطمانات صغيرة بس كافية تجرب فيها.', date: 'قبل أسبوعين' }],
+  'p-karak': [
+    { name: 'تركي', stars: 5, text: 'نفس كرك المحلات بالضبط، وأوفر بكثير.', date: 'قبل يومين' },
+    { name: 'نوف', stars: 5, text: 'الهيل واضح وريحته حلوة.', date: 'قبل أسبوع' },
+  ],
+  'p-hibiscus': [{ name: 'خالد', stars: 5, text: 'أسويه مثلّج كل يوم في الصيف.', date: 'قبل 4 أيام' }],
+  'p-teapot': [
+    { name: 'عبدالله', stars: 5, text: 'الزجاج ثقيل وقوي، والمصفاة ما تسرّب.', date: 'قبل أسبوع' },
+    { name: 'ريم', stars: 4, text: 'أتمنى لو كان أكبر شوي.', date: 'قبل شهر' },
+  ],
+  'p-matchaset': [{ name: 'سارة', stars: 5, text: 'المخفقة فرقت معي في الرغوة.', date: 'قبل 3 أيام' }],
+  'p-honey': [{ name: 'فيصل', stars: 5, text: 'طعمه غني ويناسب الزنجبيل.', date: 'قبل أسبوعين' }],
+  'p-gift': [{ name: 'لمى', stars: 5, text: 'أهديته لأمي وعجبها التغليف.', date: 'قبل أسبوع' }],
   'p-matcha': [
     { name: 'سارة', stars: 5, text: 'ناعمة وما فيها تكتّل إذا نخلتها.', date: 'قبل 5 أيام' },
-    { name: 'جود', stars: 4, text: 'ممتازة للاتيه، للتقليدية أحتاج أتمرّن أكثر.', date: 'قبل شهر' },
+    { name: 'يوسف', stars: 4, text: 'ممتازة للاتيه، للتقليدية أحتاج أتمرّن أكثر.', date: 'قبل شهر' },
   ],
 };
 export const STAR_DIST = [0.74, 0.16, 0.06, 0.02, 0.02];
@@ -150,6 +263,11 @@ export const USERS = {
   'نورة': { city: 'جدة', bio: 'أحب الأعشاب والخلطات المنزلية، وأشارك وصفة جديدة كل أسبوع.', followers: 1240, following: 180 },
   'سارة': { city: 'مكة', bio: 'ماتشا كل صباح. أتعلّم أساليب التحضير اليابانية.', followers: 860, following: 210 },
   'ريم': { city: 'الرياض', bio: 'أجرّب الوصفات الملوّنة وأصوّرها.', followers: 430, following: 95 },
+  'فيصل': { city: 'جدة', bio: 'الكرك قبل كل شي. أجرّب نسب الهيل والزعفران.', followers: 980, following: 140 },
+  'عبدالله': { city: 'الطائف', bio: 'شاي النعناع في الكشتات، وأشارك أماكن البر.', followers: 610, following: 120 },
+  'خالد': { city: 'الدمام', bio: 'مشروبات مثلّجة للصيف. بدون كافيين غالباً.', followers: 350, following: 88 },
+  'لمى': { city: 'مكة', bio: 'كوب أعشاب وكتاب كل ليلة.', followers: 720, following: 230 },
+  'تركي': { city: 'أبها', bio: 'فطور الصباح ما يكمل بدون إبريق شاي.', followers: 270, following: 64 },
 };
 
 export const CHALLENGE = {
@@ -163,11 +281,20 @@ export const CHALLENGE = {
 };
 
 export const POSTS = [
+  { id: 'post5', name: 'فيصل', time: 'قبل ساعة', photo: img('karak'), text: 'كرك اليوم: ثلاث حبات هيل لكل كوبين ورشة زعفران. جرّبوا تزيدون الغلي دقيقة.', likes: 512, recipe: 'karak',
+    comments: [{ name: 'تركي', text: 'الزعفران فكرة! بجربها بكرة.' }, { name: 'نورة', text: 'كم دقيقة تغليه بالضبط؟' }] },
   { id: 'post1', name: 'نورة', time: 'قبل ساعتين', photo: img('jars'), text: 'خزانتي الصغيرة للأعشاب. أكثر خلطة أرجع لها: ورد مجفف مع شاي أسود. وش خلطتكم المفضلة؟', likes: 404, recipe: 'jars',
     comments: [{ name: 'ريم', text: 'فكرة البرطمانات حلوة! من وين جبتيها؟' }, { name: 'سارة', text: 'أنا أحب البابونج مع العسل قبل النوم.' }] },
   { id: 'post4', name: 'ريم', time: 'قبل 5 ساعات', photo: img('rose'), text: 'مشاركتي في تحدي الورد: إبريق لأربعة أشخاص مع رشة هيل.', likes: 188, recipe: 'rose', challenge: true, comments: [] },
+  { id: 'post6', name: 'عبدالله', time: 'قبل 3 ساعات', photo: img('post-desert'), text: 'كشتة الأمس مع غروب الشمس. حطّيت شاي النعناع في الترمس من البيت وظل حار للآخر.', likes: 733, recipe: 'mint',
+    comments: [{ name: 'خالد', text: 'وين المكان؟ شكله يجنن' }] },
+  { id: 'post7', name: 'لمى', time: 'قبل 6 ساعات', photo: img('post-book'), text: 'أجواء المطر تحتاج بابونج بالعسل ورواية.', likes: 298, recipe: 'jars', comments: [] },
   { id: 'post2', name: 'سارة', time: 'أمس', photo: img('matcha'), text: 'جرّبت وصفة الماتشا من قسم الوصفات، والنتيجة أنعم بكثير من المرة الأولى.', likes: 590, recipe: 'matcha',
     comments: [{ name: 'نورة', text: 'السر في النخل 👌' }] },
+  { id: 'post8', name: 'خالد', time: 'أمس', photo: img('post-iced'), text: 'لاتيه البازلاء بالليمون: الحموضة تقلب اللون من البنفسجي للوردي. تجربة ممتعة مع الضيوف.', likes: 421, recipe: 'butterfly', comments: [{ name: 'ريم', text: 'الألوان رهيبة 😍' }] },
+  { id: 'post9', name: 'تركي', time: 'أمس', photo: img('post-breakfast'), text: 'فطور الجمعة مع إبريق شاي بالورد.', likes: 189, recipe: 'rose', comments: [] },
+  { id: 'post10', name: 'نورة', time: 'قبل يومين', photo: img('post-majlis'), text: 'جلسة الضيوف الليلة: شاي أحمر وتمر. أبسط ضيافة وأحلاها.', likes: 655, recipe: 'rose', comments: [{ name: 'فيصل', text: 'ضيافة على أصولها' }] },
+  { id: 'post11', name: 'سارة', time: 'قبل 3 أيام', photo: img('post-balcony'), text: 'كوب شاي أسود وقت الغروب من البلكونة.', likes: 377, recipe: null, comments: [] },
   { id: 'post3', name: 'ريم', time: 'قبل يومين', photo: img('butterfly'), text: 'لاتيه البازلاء طلع بطبقات مثل الصورة بالضبط. سكبت الشاي على ظهر الملعقة مثل ما قالت الوصفة.', likes: 231, recipe: 'butterfly', comments: [] },
 ];
 

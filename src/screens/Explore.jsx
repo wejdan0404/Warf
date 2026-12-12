@@ -5,7 +5,7 @@ import { Avatar, BackButton, Btn, BottomBar, Chip, Empty, Glass, Segmented, Stat
 import { RecipeCard } from './Discover.jsx';
 import Icon from '../Icon.jsx';
 
-const SUGGEST = ['ورد', 'مثلّج', 'ماتشا', 'بدون كافيين', 'عسل', 'نورة'];
+const SUGGEST = ['كرك', 'ورد', 'مثلّج', 'نعناع', 'بدون كافيين', 'إبريق', 'فيصل'];
 
 export function Search() {
   const { s, d, push, pop } = useApp();
@@ -90,16 +90,16 @@ export function UserProfile({ name }) {
             <div><b>{(u.followers + (following ? 1 : 0)).toLocaleString('en')}</b><small>المتابِعون</small></div>
             <div><b>{u.following}</b><small>تتابعهم</small></div>
           </div>
-          <Btn kind={following ? 'gray' : 'filled'} block onClick={() => d({ type: 'follow', name })}>{following ? 'تتابعها ✓' : 'متابعة'}</Btn>
+          <Btn kind={following ? 'gray' : 'filled'} block onClick={() => d({ type: 'follow', name })}>{following ? 'متابَع ✓' : 'متابعة'}</Btn>
         </div>
         <Segmented label="محتوى العضو" items={['المنشورات', 'الوصفات']} value={tab} onChange={setTab} />
         {tab === 'المنشورات' ? (
           posts.length ? (
             <div className="photo-grid">{posts.map((p) => <button key={p.id} onClick={() => sheet({ name: 'comments', id: p.id })} aria-label={p.text}><img src={p.photo} alt="" />{p.challenge && <span className="pg-tag"><Icon name="trophy" size={12} /></span>}</button>)}</div>
-          ) : <Empty icon="photo" title="ما نشرت شي للحين" text="" />
+          ) : <Empty icon="photo" title="ما فيه منشورات للحين" text="" />
         ) : recipes.length ? (
           <div className="grid">{recipes.map((r) => <RecipeCard key={r.id} r={r} saved={s.saved.includes(r.id)} onSave={() => d({ type: 'save', id: r.id })} onOpen={() => d({ type: 'goTab', tab: 'recipes', route: { name: 'recipe', params: { id: r.id } } })} />)}</div>
-        ) : <Empty icon="book" title="ما شاركت وصفات" text="" />}
+        ) : <Empty icon="book" title="ما فيه وصفات للحين" text="" />}
       </div>
     </div>
   );

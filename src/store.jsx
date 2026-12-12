@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useReducer, useRef } from 'react';
 import { CHALLENGE, POSTS, PRODUCTS, PROMO, SHIPPING, findRecipe, productById } from './data.js';
 
-const KEY = 'wraf-state-v2';
+const KEY = 'wraf-state-v3';
 const now = Date.now();
 const DAY = 86400000;
 

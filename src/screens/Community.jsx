@@ -36,7 +36,7 @@ export function Community() {
               <header>
                 <button className="post-user" onClick={() => openUser(p.name)} aria-label={`ملف ${p.name}`}><Avatar name={p.name} /></button>
                 <button className="post-who" onClick={() => openUser(p.name)}><strong>{p.name}</strong><small>{p.time}</small></button>
-                {p.name !== 'أنت' && <Btn kind={following ? 'gray' : 'tinted'} size="md" onClick={() => d({ type: 'follow', name: p.name })}>{following ? 'تتابعها' : 'متابعة'}</Btn>}
+                {p.name !== 'أنت' && <Btn kind={following ? 'gray' : 'tinted'} size="md" onClick={() => d({ type: 'follow', name: p.name })}>{following ? 'متابَع' : 'متابعة'}</Btn>}
               </header>
               <button className="post-photo" onDoubleClick={() => !liked && d({ type: 'like', id: p.id })} aria-label="صورة المنشور"><img src={p.photo} alt="" /></button>
               <div className="post-body">
@@ -81,7 +81,7 @@ export function CommentsSheet({ id }) {
   );
 }
 
-const PHOTOS = ['jars', 'matcha', 'butterfly', 'rose', 'blackcurrant'];
+const PHOTOS = ['jars', 'matcha', 'butterfly', 'rose', 'blackcurrant', 'karak', 'mint', 'ginger', 'hibiscus', 'post-balcony', 'post-book', 'post-iced', 'post-breakfast', 'post-majlis', 'post-desert'];
 
 export function NewPostSheet({ recipe, challenge }) {
   const { s, d, sheet, toast, recipe: getRecipe } = useApp();

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { challengeProgress, useApp } from '../store.jsx';
-import { CHALLENGE, RECIPES, productForRecipe, recommend, sar } from '../data.js';
+import { CHALLENGE, PRODUCTS, RECIPES, productForRecipe, recommend, sar } from '../data.js';
 import { cupsText, defaultCfg, peopleText, scale } from '../brew.js';
 import { BackButton, Btn, BottomBar, Chip, Empty, Glass, LargeTitle, Photo, Pills, SearchField, SectionHead, Segmented, StatusBar, StepText, Stepper, Toolbar } from '../ui.jsx';
 import Icon from '../Icon.jsx';
@@ -86,11 +86,15 @@ export function Home() {
           ))}
         </div>
         <SectionHead title="من المتجر" action="تسوّق" onAction={() => d({ type: 'goTab', tab: 'store' })} />
-        <button className="row-card card" onClick={() => d({ type: 'goTab', tab: 'store', route: { name: 'product', params: { id: 'p-blackcurrant' } } })}>
-          <img src={`${import.meta.env.BASE_URL}img/blackcurrant.jpg`} alt="" />
-          <span><strong>منقوع التوت الأسود</strong><small>مختارات الشتاء · 40 ر.س</small></span>
-          <Icon name="chev" size={18} className="muted" />
-        </button>
+        <div className="h-scroll">
+          {PRODUCTS.slice(4).map((p) => (
+            <button key={p.id} className="pick" onClick={() => d({ type: 'goTab', tab: 'store', route: { name: 'product', params: { id: p.id } } })}>
+              <Photo src={p.photo} className="r20" />
+              <strong>{p.title}</strong>
+              <small>{sar(p.price)}</small>
+            </button>
+          ))}
+        </div>
       </div>
     </div>
   );
@@ -172,7 +176,7 @@ export function RecipeDetail({ id }) {
         <div className="tb-end"><BackButton /></div>
       </div>
       <div className="content-sheet">
-        <header className="dt-head"><h1>{r.title}</h1><p>{r.custom ? 'خلطتك الخاصة' : `وصفة شاركتها ${r.author} من مجتمع ورف`}</p></header>
+        <header className="dt-head"><h1>{r.title}</h1><p>{r.custom ? 'خلطتك الخاصة' : `وصفة من ${r.author} · مجتمع ورف`}</p></header>
         <div className="stats">
           <div><small>الوقت</small><strong>{r.minutes} د</strong></div>
           <div><small>الحرارة</small><strong>{r.temp}°</strong></div>

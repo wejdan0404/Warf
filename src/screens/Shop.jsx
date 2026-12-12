@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { totals, useApp } from '../store.jsx';
-import { CITIES, ORDER_STAGES, PRODUCTS, PROMO, REVIEWS, STAGE_MS, STAR_DIST, productById, sar, stageOf } from '../data.js';
-import { BackButton, Btn, BottomBar, Empty, Glass, Group, LargeTitle, Photo, Row, SearchField, SectionHead, Segmented, Sheet, StarInput, Stars, StatusBar, Stepper, Toolbar } from '../ui.jsx';
+import { CITIES, ORDER_STAGES, PRODUCTS, PROMO, REVIEWS, STAGE_MS, STAR_DIST, STORE_CATS, findRecipe, img, productById, sar, stageOf } from '../data.js';
+import { BackButton, Btn, BottomBar, Empty, Glass, Group, LargeTitle, Photo, Pills, Row, SearchField, SectionHead, Segmented, Sheet, StarInput, Stars, StatusBar, Stepper, Toolbar } from '../ui.jsx';
 import Icon from '../Icon.jsx';
 
 function CartButton() {
@@ -18,22 +18,24 @@ function CartButton() {
 export function Store() {
   const { d, push, toast } = useApp();
   const [q, setQ] = useState('');
-  const list = useMemo(() => PRODUCTS.filter((p) => !q || p.title.includes(q.trim()) || p.sub.includes(q.trim())), [q]);
+  const [cat, setCat] = useState('الكل');
+  const list = useMemo(() => PRODUCTS.filter((p) => (cat === 'الكل' || p.cat === cat) && (!q || p.title.includes(q.trim()) || p.sub.includes(q.trim()))), [q, cat]);
   return (
     <div className="screen">
       <StatusBar />
       <div className="content">
         <Toolbar start={<CartButton />} />
         <LargeTitle title="المتجر" />
-        <SearchField value={q} onChange={setQ} placeholder="ابحث عن شاي أو أعشاب" />
-        {!q && (
+        <SearchField value={q} onChange={setQ} placeholder="ابحث عن شاي أو أعشاب أو أدوات" />
+        <Pills items={STORE_CATS} value={cat} onChange={setCat} />
+        {!q && cat === 'الكل' && (
           <button className="banner" onClick={() => push('product', { id: 'p-blackcurrant' })}>
             <img src={`${import.meta.env.BASE_URL}img/banner.jpg`} alt="" />
             <span className="banner-scrim" />
             <span className="banner-text"><small>مختارات الشتاء</small><strong>منقوعات عشبية دافئة</strong><em>تسوّق الآن</em></span>
           </button>
         )}
-        <SectionHead title={q ? `النتائج (${list.length})` : 'الأكثر طلباً'} />
+        <SectionHead title={q ? `النتائج (${list.length})` : cat === 'الكل' ? 'كل المنتجات' : cat} />
         {list.length ? (
           <div className="grid">
             {list.map((p) => (
@@ -60,9 +62,12 @@ export function Product({ id }) {
   const [q, setQ] = useState(1);
   const [tab, setTab] = useState('الوصف');
   const reviews = allReviews(s, id);
+  const rec = findRecipe(p.recipe);
+  const gallery = [...new Set([p.photo, ...(p.gallery ? p.gallery.map(img) : [rec?.ingPhoto, rec?.photo])].filter(Boolean))];
+  const tabs = p.temp ? ['الوصف', 'طريقة التحضير', 'التقييمات'] : ['الوصف', 'التقييمات'];
   return (
     <div className="screen bg-plain">
-      <div className="hero"><img src={p.photo} alt={p.title} /></div>
+      <Gallery photos={gallery} title={p.title} />
       <StatusBar onMedia />
       <div className="float-toolbar"><div className="tb-start"><CartButton /></div><div className="tb-end"><BackButton /></div></div>
       <div className="content-sheet">
@@ -71,11 +76,11 @@ export function Product({ id }) {
           <button className="rating" onClick={() => setTab('التقييمات')}><Stars value={p.rating} /><small>{p.rating} · {p.reviews + (s.myReviews[id] ? 1 : 0)} تقييم</small></button>
         </header>
         <div className="price-row"><strong className="price">{sar(p.price)}</strong><Stepper value={q} onChange={setQ} /></div>
-        <Segmented label="معلومات المنتج" items={['الوصف', 'طريقة التحضير', 'التقييمات']} value={tab} onChange={setTab} />
+        <Segmented label="معلومات المنتج" items={tabs} value={tab} onChange={setTab} />
         {tab === 'الوصف' && (
           <>
             <p className="body-text">{p.desc}</p>
-            <div className="group"><Row icon="book" title="حضّره مع وصفة خطوة بخطوة" sub="بكميات محسوبة لعدد الأشخاص" onClick={() => d({ type: 'goTab', tab: 'recipes', route: { name: 'recipe', params: { id: p.recipe } } })} /></div>
+            <div className="group"><Row icon="book" title={p.temp ? 'حضّره مع وصفة خطوة بخطوة' : `جرّبه مع: ${rec?.title}`} sub="بكميات محسوبة لعدد الأشخاص" onClick={() => d({ type: 'goTab', tab: 'recipes', route: { name: 'recipe', params: { id: p.recipe } } })} /></div>
           </>
         )}
         {tab === 'التقييمات' && (
@@ -373,6 +378,19 @@ export function OrderTrack({ id }) {
           {st >= 3 && lines[0] && <Btn kind="plain" block icon="star" onClick={() => d({ type: 'goTab', tab: 'store', route: { name: 'product', params: { id: lines[0].p.id } } })}>قيّم المنتجات</Btn>}
         </div>
       </div>
+    </div>
+  );
+}
+
+function Gallery({ photos, title }) {
+  const [i, setI] = useState(0);
+  const onScroll = (e) => { const el = e.currentTarget; setI(Math.round(Math.abs(el.scrollLeft) / el.clientWidth)); };
+  return (
+    <div className="hero gallery">
+      <div className="gal-track" onScroll={onScroll}>
+        {photos.map((src, k) => <img key={src} src={src} alt={k ? '' : title} loading={k ? 'lazy' : 'eager'} />)}
+      </div>
+      {photos.length > 1 && <div className="gal-dots" aria-hidden="true">{photos.map((_, k) => <i key={k} className={k === i ? 'on' : ''} />)}</div>}
     </div>
   );
 }

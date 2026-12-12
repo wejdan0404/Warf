@@ -629,3 +629,15 @@ button.rating { align-self: flex-start; }
 .post-user { border-radius: 50%; }
 button.post-who { text-align: right; }
 .post-tag { align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 12px; background: color-mix(in srgb, var(--orange) 16%, transparent); color: var(--orange); font-size: 13px; font-weight: 600; margin-top: -4px; }
+
+/* Product gallery */
+.hero.gallery::after { z-index: 1; pointer-events: none; }
+.gal-track { display: flex; height: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.gal-track::-webkit-scrollbar { display: none; }
+.gal-track img { flex: none; width: 100%; height: 100%; object-fit: cover; scroll-snap-align: center; }
+.gal-dots { position: absolute; bottom: 48px; left: 0; right: 0; display: flex; justify-content: center; gap: 6px; z-index: 2; }
+.gal-dots i { width: 7px; height: 7px; border-radius: 4px; background: rgba(255, 255, 255, 0.55); transition: width 0.3s, background 0.3s; }
+.gal-dots i.on { width: 20px; background: #fff; }
+.thumbs { overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 4px 16px; }
+.thumbs::-webkit-scrollbar { display: none; }
+.thumbs button { flex: none; width: 64px; }

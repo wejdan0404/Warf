@@ -44,7 +44,7 @@ export function amountText(ing, a) {
   }
   if (ing.u === 'غ') return `${Math.round(a)} غ`;
   const q = Math.max(0.25, Math.round(a * 4) / 4);
-  const PL = { 'ملعقة كبيرة': ['ملعقتان كبيرتان', 'ملاعق كبيرة'], 'ملعقة صغيرة': ['ملعقتان صغيرتان', 'ملاعق صغيرة'] }[ing.u];
+  const PL = { 'ملعقة كبيرة': ['ملعقتين كبيرتين', 'ملاعق كبيرة'], 'ملعقة صغيرة': ['ملعقتين صغيرتين', 'ملاعق صغيرة'] }[ing.u];
   if (PL && q === 2) return PL[0];
   if (PL && Number.isInteger(q) && q >= 3 && q <= 10) return `${q} ${PL[1]}`;
   return `${spoon(a)} ${ing.u}`;
