@@ -876,17 +876,19 @@ button.post-who { text-align: right; }
 .row-sub, .rc-text small, .pick small, .mini-post small, .cl-main small, .lr-main small { color: var(--l2); }
 .price { font-size: 26px; color: var(--accent); }
 
-/* ===== Fonts: Thmanyah (same as Khuzama and Siraj) — free for commercial use in apps and websites per its license ===== */
-@font-face { font-family: 'Thmanyah Serif Display'; src: url('/fonts/thmanyah-serifdisplay-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
-@font-face { font-family: 'Thmanyah Serif Display'; src: url('/fonts/thmanyah-serifdisplay-Medium.woff2') format('woff2'); font-weight: 500 600; font-display: swap; }
-@font-face { font-family: 'Thmanyah Serif Display'; src: url('/fonts/thmanyah-serifdisplay-Bold.woff2') format('woff2'); font-weight: 700; font-display: swap; }
-@font-face { font-family: 'Thmanyah Serif Text'; src: url('/fonts/thmanyah-seriftext-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
-@font-face { font-family: 'Thmanyah Serif Text'; src: url('/fonts/thmanyah-seriftext-Medium.woff2') format('woff2'); font-weight: 500 600; font-display: swap; }
-@font-face { font-family: 'Thmanyah Serif Text'; src: url('/fonts/thmanyah-seriftext-Bold.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+/* ===== Fonts: Thmanyah (same family as Khuzama and Siraj).
+   Its licence forbids hosting or redistributing the font files, so it is loaded with local() only:
+   visitors who installed Thmanyah see it, everyone else gets IBM Plex Sans Arabic (OFL, self-hosted). ===== */
+@font-face { font-family: 'WRAF Display'; src: local('Thmanyah Serif Display Regular'), local('thmanyahserifdisplay-Regular'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'WRAF Display'; src: local('Thmanyah Serif Display Medium'), local('thmanyahserifdisplay-Medium'); font-weight: 500 600; font-display: swap; }
+@font-face { font-family: 'WRAF Display'; src: local('Thmanyah Serif Display Bold'), local('thmanyahserifdisplay-Bold'); font-weight: 700; font-display: swap; }
+@font-face { font-family: 'WRAF Text'; src: local('Thmanyah Serif Text Regular'), local('thmanyahseriftext-Regular'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'WRAF Text'; src: local('Thmanyah Serif Text Medium'), local('thmanyahseriftext-Medium'); font-weight: 500 600; font-display: swap; }
+@font-face { font-family: 'WRAF Text'; src: local('Thmanyah Serif Text Bold'), local('thmanyahseriftext-Bold'); font-weight: 700; font-display: swap; }
 :root {
-  --font: 'Thmanyah Serif Text', 'IBM Plex Sans Arabic', system-ui, serif;
-  --display: 'Thmanyah Serif Display', 'Thmanyah Serif Text', serif;
-  --num: 'Thmanyah Serif Display', 'Thmanyah Serif Text', serif;
+  --font: 'WRAF Text', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  --display: 'WRAF Display', 'IBM Plex Sans Arabic', sans-serif;
+  --num: 'WRAF Display', 'IBM Plex Sans Arabic', sans-serif;
 }
 .large-title h1 { font-size: 36px; line-height: 48px; }
 .section-head h2, .h2 { font-size: 23px; line-height: 32px; }
