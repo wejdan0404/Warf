@@ -22,6 +22,7 @@ export const badgesOf = (s) => [
 
 export function Profile() {
   const { s, d, push } = useApp();
+  const [sure, setSure] = useState(false);
   const myPosts = s.posts.filter((p) => p.name === 'أنت').length;
   return (
     <div className="screen">
@@ -61,7 +62,7 @@ export function Profile() {
         </div>
         <div className="group">
           <Row icon="sparkle" title="أظهر أساليب الإقناع" sub="للعرض: يكتب اسم كل أسلوب على مكانه"><Toggle on={s.persuade} label="أظهر أساليب الإقناع" onChange={() => d({ type: 'persuade' })} /></Row>
-          <Row icon="reset" title="ابدأ التجربة من البداية" sub="يرجعك لشاشة الترحيب ويمسح بيانات التجربة" onClick={() => d({ type: 'reset' })} />
+          <Row icon="reset" title={sure ? 'اضغط مرة ثانية للتأكيد' : 'ابدأ التجربة من البداية'} sub="يرجعك لشاشة الترحيب ويمسح بيانات التجربة" danger={sure} onClick={() => (sure ? d({ type: 'reset' }) : setSure(true))} />
         </div>
       </div>
     </div>

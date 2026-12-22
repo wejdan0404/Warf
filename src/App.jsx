@@ -55,7 +55,7 @@ function TabBar() {
 }
 
 function Phone() {
-  const { s } = useApp();
+  const { s, d } = useApp();
   const theme = useResolvedTheme(s.theme);
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -81,7 +81,12 @@ function Phone() {
         {s.sheet?.name === 'newPost' && <NewPostSheet recipe={s.sheet.recipe} challenge={s.sheet.challenge} />}
         {s.sheet?.name === 'review' && <ReviewSheet id={s.sheet.id} />}
         {s.sheet?.name === 'address' && <AddressSheet />}
-        {s.toast && <div className="toast glass" role="status" key={'toast-' + s.toast.id}>{s.toast.text}</div>}
+        {s.toast && (
+          <div className={`toast ${s.toast.undo ? 'has-undo' : ''}`} role="status" key={'toast-' + s.toast.id}>
+            <span>{s.toast.text}</span>
+            {s.toast.undo && <button onClick={() => d({ type: 'restore', patch: s.toast.undo })}>تراجع</button>}
+          </div>
+        )}
         <span className="home-indicator" aria-hidden="true" />
       </div>
     </div>

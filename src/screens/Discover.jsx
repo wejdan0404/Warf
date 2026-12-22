@@ -19,7 +19,7 @@ export function Home() {
       <StatusBar />
       <div className="content">
         <Toolbar start={<><Glass icon="bell" label="الإشعارات" onClick={() => push('notifications')} /><Glass icon="search" label="بحث" onClick={() => push('search')} /></>} end={<Logo height={26} />} />
-        <LargeTitle title="اليوم" eyebrow={today()} />
+        <LargeTitle title={new Date().getHours() < 12 ? 'صباح الخير' : 'مساء الخير'} eyebrow={today()} />
         <p className="slogan-line" data-p="5 · تأطير الشعار"><Icon name="leaf" size={15} /> {SLOGAN}</p>
         <nav className="services" data-p="7 · المسار المركزي" aria-label="خدمات ورف">
           {[['book', 'الوصفات', 'mint', () => d({ type: 'goTab', tab: 'recipes' })], ['people', 'المجتمع', 'post-majlis', () => d({ type: 'goTab', tab: 'community' })], ['bag', 'المتجر', 'p-teapot', () => d({ type: 'goTab', tab: 'store' })], ['mappin', 'أماكن', 'post-balcony', () => push('places')]].map(([ic, l, ph, fn]) => (
@@ -31,7 +31,7 @@ export function Home() {
               <img src={cont.photo} alt="" />
               <span className="cc-main">
                 <em>تابع من حيث وقفت</em><strong>{cont.title}</strong>
-                <small>الخطوة {s.continue.step + 1} من {cont.steps.length}{s.continue.cfg ? ` · ${peopleText(s.continue.cfg.people)}` : ''}</small>
+                <ContinueLine r={cont} c={s.continue} />
                 <span className="progress"><i style={{ width: `${((s.continue.step + 1) / cont.steps.length) * 100}%` }} /></span>
               </span>
               <span className="play-dot"><Icon name="play" size={18} /></span>
@@ -189,7 +189,7 @@ export function RecipeDetail({ id }) {
         <RecipeDials r={r} />
         {r.story && (
           <details className="story" data-p="9 · السرد القصصي">
-            <summary><Avatar name={r.author} size={30} /><span>حكاية الوصفة</span><Icon name="chev" size={16} className="story-chev" /></summary>
+            <summary><Avatar name={r.author} size={40} /><span><b>«{r.say}»</b><small>{r.author} · اقرأ الحكاية</small></span><Icon name="chev" size={16} className="story-chev" /></summary>
             <p>{r.story}</p>
           </details>
         )}
@@ -282,6 +282,17 @@ export function Saved() {
       </div>
     </div>
   );
+}
+
+// Says what is waiting, not only a step number
+function ContinueLine({ r, c }) {
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => { if (!c.endsAt) return; const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, [c.endsAt]);
+  const left = c.endsAt ? Math.max(0, Math.ceil((c.endsAt - now) / 1000)) : null;
+  if (left === 0 || c.left === 0) return <small className="now">خلص الوقت، كوبك ينتظرك</small>;
+  if (left) return <small className="now">ينقع الآن · باقي {Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}</small>;
+  const next = scale(r, c.cfg || defaultCfg(r)).steps[c.step];
+  return <small>{next?.text}</small>;
 }
 
 function Countdown() {

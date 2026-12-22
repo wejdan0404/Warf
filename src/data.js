@@ -415,16 +415,14 @@ export const productById = (id) => PRODUCTS.find((p) => p.id === id);
 export const findRecipe = (id, blends = []) => RECIPES.find((r) => r.id === id) || blends.find((r) => r.id === id);
 export const recipeById = (id) => RECIPES.find((r) => r.id === id);
 
-// Liquid colours per recipe: [first minute, fully steeped]. Drives the glass in setup, timer and journal.
+// Per recipe: light colour after a full steep, leaf colour, and milk when the finished drink is opaque.
 const TEA = {
-  butterfly: ['#9db4ee', '#2a2f9e'], rose: ['#e9b06a', '#9c3a1c'], matcha: ['#b9cf7e', '#6f9a35'],
-  blackcurrant: ['#e58aa6', '#7d1238'], jars: ['#f3df9a', '#d49a2e'], karak: ['#d9a06a', '#a9632f'],
-  mint: ['#e8e8a6', '#a9a63a'], ginger: ['#f6e6a6', '#dfae3c'], hibiscus: ['#ee7f8d', '#b0122f'],
+  butterfly: { tea: '#2a24c4', leaf: '#3a3f9c' }, rose: { tea: '#c0501a', leaf: '#4a2a1c' }, matcha: { tea: '#8fae4a', leaf: '#728f36' },
+  blackcurrant: { tea: '#b01440', leaf: '#5a1a30' }, jars: { tea: '#e2b437', leaf: '#c9a24a' }, karak: { tea: '#a8431a', leaf: '#3d2417', milk: '#c98a55' },
+  mint: { tea: '#c3bd3c', leaf: '#4f7a34' }, ginger: { tea: '#f0d672', leaf: '#dcc27a' }, hibiscus: { tea: '#c4122c', leaf: '#6e1424' },
 };
 const BLEND_TEA = [['matcha', 'mint'], ['jars', 'jars'], ['rose', 'rose']];
 export const teaOf = (r) => TEA[r.id] || TEA[(BLEND_TEA.find(([k]) => r.photo?.includes(k)) || [0, 'rose'])[1]];
-// How the finished drink looks in the glass
-export const serveLook = (r) => ({ tea: teaOf(r), ice: r.type === 'مثلّج' ? 4 : 0, milk: r.id === 'butterfly', steam: r.type !== 'مثلّج' });
 export const productForRecipe = (id) => PRODUCTS.find((p) => p.recipe === id);
 
 /* ---------- Persuasion content (from the Persuasive Techniques course) ---------- */
@@ -440,7 +438,13 @@ const RECIPE_EXTRA = {
   ginger: { rating: 4.6, tries: 640, story: 'تسوّيه لمى في أيام البرد، وتضيف العسل بعد ما يبرد شوي عشان يحافظ على طعمه.' },
   hibiscus: { rating: 4.8, tries: 1530, story: 'مشروب خالد في الصيف. لونه الأحمر يلفت أي سفرة، وما فيه كافيين.' },
 };
-RECIPES.forEach((r) => Object.assign(r, RECIPE_EXTRA[r.id] || {}));
+// One line in the author's own voice, taken from the story
+const SAY = {
+  butterfly: 'السر كله في السكب البطيء.', rose: 'رشة الهيل هي اللي يسألون عنها.', matcha: 'جرّبتها عشر مرات قبل ما تضبط الرغوة.',
+  blackcurrant: 'أشربه ساخن بالليل، وعلى الثلج في الصيف.', jars: 'بابونج للهدوء، وورد للريحة.', karak: 'الفرق كله في النار الهادية.',
+  mint: 'أحطه في الترمس، ويوصل الكشتة حار.', ginger: 'أضيف العسل بعد ما يبرد شوي.', hibiscus: 'لونه الأحمر يلفت أي سفرة.',
+};
+RECIPES.forEach((r) => Object.assign(r, RECIPE_EXTRA[r.id] || {}, { say: SAY[r.id] }));
 
 const STOCK = { 'p-rose': [12, 86], 'p-blackcurrant': [4, 140], 'p-herbs': [3, 38], 'p-matcha': [9, 52], 'p-karak': [20, 210], 'p-hibiscus': [6, 64], 'p-teapot': [2, 27], 'p-matchaset': [5, 19], 'p-honey': [7, 45], 'p-gift': [3, 33] };
 PRODUCTS.forEach((p) => { [p.stock, p.weekly] = STOCK[p.id] || [10, 20]; });

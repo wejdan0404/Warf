@@ -120,8 +120,9 @@ export function Product({ id }) {
 }
 
 export function Cart() {
-  const { s, d, push } = useApp();
+  const { s, d, push, toast } = useApp();
   const t = totals(s);
+  const remove = (p) => { const before = s.cart; d({ type: 'cartRemove', id: p.id }); toast(`شلنا ${p.title}`, { cart: before }); };
   const [code, setCode] = useState(s.promo ? PROMO.code : '');
   const [err, setErr] = useState('');
   const apply = () => {
@@ -145,9 +146,9 @@ export function Cart() {
                     <strong>{p.title}</strong>
                     <small><Icon name="star" size={11} className="star-i" /> {p.rating} · {p.sub}</small>
                     {p.stock <= 5 && <em className="low" data-p="21 · التأطير بالخسارة">باقي {p.stock} فقط في المخزون</em>}
-                    <span className="cl-foot"><b>{sar(p.price * q)}</b><Stepper value={q} min={0} onChange={(v) => d({ type: 'cart', id: p.id, delta: v - q })} /></span>
+                    <span className="cl-foot"><b>{sar(p.price * q)}</b><Stepper value={q} min={0} onChange={(v) => (v < 1 ? remove(p) : d({ type: 'cart', id: p.id, delta: v - q }))} /></span>
                   </span>
-                  <button className="cl-del" aria-label={`حذف ${p.title}`} onClick={() => d({ type: 'cartRemove', id: p.id })}><Icon name="trash" size={17} /></button>
+                  <button className="cl-del" aria-label={`حذف ${p.title}`} onClick={() => remove(p)}><Icon name="trash" size={17} /></button>
                 </div>
               ))}
             </div>

@@ -3,33 +3,29 @@ import { useApp } from '../store.jsx';
 import { STRENGTHS, SWEETS, cfgSummary, chime, cupsText, defaultCfg, hasSweet, peopleText, scale } from '../brew.js';
 import { BackButton, Btn, BottomBar, Choice, Empty, Glass, Group, LargeTitle, Row, StarInput, Stars, StatusBar, StepText, Stepper, Toolbar } from '../ui.jsx';
 import Icon from '../Icon.jsx';
-import { Vessel, toneColor } from '../Vessel.jsx';
-import { serveLook, teaOf } from '../data.js';
+import { Scene } from '../Scene.jsx';
+import { img, teaOf } from '../data.js';
 
 const mmss = (t) => `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
 const minText = (sec) => (sec < 60 ? `${sec} ثانية` : `${Math.round(sec / 60)} د`);
 
 const kindOf = (v) => (v === 'pot' || v === 'bowl' ? v : 'cup');
-const TONE = { 'خفيف': 0.55, 'متوسط': 0.84, 'قوي': 1.12 };
-const Drop = ({ color }) => <svg className="drop" viewBox="0 0 24 28" width="24" height="28" aria-hidden="true"><path d="M12 1.5C15 7 21.5 12 21.5 18.2A9.5 9.3 0 0 1 2.5 18.2C2.5 12 9 7 12 1.5Z" fill={color} /><path d="M6.4 17.5c0 3 1.8 5 4 5.6" fill="none" stroke="#fff" strokeOpacity=".7" strokeWidth="1.8" strokeLinecap="round" /></svg>;
-const CUBES = { 'بدون': 0, 'خفيف': 1, 'عادي': 2 };
-const Cubes = ({ n }) => <span className="cubes" aria-hidden="true">{n ? Array.from({ length: n }).map((_, i) => <i key={i} />) : <u />}</span>;
+const TONE = { 'خفيف': 0.5, 'متوسط': 1, 'قوي': 1.7 };
+const DISH = { 'بدون': 0, 'خفيف': 1, 'عادي': 2 };
+// One cup, one pot or one bowl cut out of the bigger pictures
+const THUMB = { cup: ['cups2', [0.135, 0.22, 0.37, 0.561]], pot: ['tpot0', [0.22, 0.12, 0.5, 0.758]], bowl: ['bowls1', [0.25, 0.22, 0.46, 0.697]] };
+const ZOOM = [0.1, 0.05, 0.8, 0.79];
+const FRAME = { pot: [0.02, 0.17, 0.95, 0.738], cup: [0.08, 0.19, 0.84, 0.653], bowl: [0.05, 0.19, 0.9, 0.7] };
+const Thumb = ({ r, kind, strength = 'متوسط' }) => <Scene name={THUMB[kind][0]} crop={THUMB[kind][1]} {...teaOf(r)} k={TONE[strength]} />;
 
-// The table: what is about to be brewed, redrawn with every choice
+// The table: what is about to be brewed, photographed again with every choice
 function BrewTable({ r, cfg }) {
   const kind = kindOf(cfg.vessel);
-  const look = { ...serveLook(r), tone: TONE[cfg.strength] };
-  const shown = Math.min(cfg.people, 6);
-  const h = kind === 'pot' ? 62 : [168, 150, 126, 96, 90, 90][shown - 1];
+  const n = Math.min(cfg.people, 6);
   return (
-    <div className={`table-scene ${kind}`} role="img" aria-label={cfgSummary(r, cfg)}>
-      <span className="ts-light" />
-      {kind === 'pot' && <Vessel kind="pot" {...look} ice={0} milk={false} steam={false} level={0.5 + Math.min(cfg.people, 8) * 0.05} size={176} />}
-      <div className={`ts-cups n${shown}`}>
-        {Array.from({ length: shown }).map((_, i) => <Vessel key={i} kind={kind === 'pot' ? 'cup' : kind} {...look} size={h} />)}
-        {cfg.people > shown && <b className="ts-more">+{cfg.people - shown}</b>}
-      </div>
-      {hasSweet(r) && <Cubes n={CUBES[cfg.sweet]} />}
+    <div className="table-scene">
+      <Scene name={`${{ pot: 'pot', cup: 'cups', bowl: 'bowls' }[kind]}${n}`} crop={FRAME[kind]} {...teaOf(r)} k={TONE[cfg.strength]} label={cfgSummary(r, cfg)} />
+      {cfg.people > n && <b className="ts-more">+{cfg.people - n} {cfg.people - n < 11 && cfg.people - n > 2 ? 'أكواب' : 'كوب'}</b>}
     </div>
   );
 }
@@ -80,15 +76,15 @@ export function BrewSetup({ id, cfg: start, people }) {
           <>
             <h3 className="group-label">وش بتستخدم؟</h3>
             <div className="choices" role="radiogroup" aria-label="أداة التحضير">
-              <Choice art={<Vessel kind="cup" tea={teaOf(r)} tone={0.84} size={40} />} title={r.vesselLabels.cup} sub="كل واحد كوبه" on={cfg.vessel === 'cup'} onClick={() => setCfg({ ...cfg, vessel: 'cup' })} />
-              <Choice art={<Vessel kind="pot" tea={teaOf(r)} tone={0.84} size={40} />} title={r.vesselLabels.pot} sub="تحضير واحد للكل" on={cfg.vessel === 'pot'} onClick={() => setCfg({ ...cfg, vessel: 'pot' })} />
+              <Choice art={<Thumb r={r} kind="cup" strength={cfg.strength} />} title={r.vesselLabels.cup} sub="كل واحد كوبه" on={cfg.vessel === 'cup'} onClick={() => setCfg({ ...cfg, vessel: 'cup' })} />
+              <Choice art={<Thumb r={r} kind="pot" strength={cfg.strength} />} title={r.vesselLabels.pot} sub="تحضير واحد للكل" on={cfg.vessel === 'pot'} onClick={() => setCfg({ ...cfg, vessel: 'pot' })} />
             </div>
           </>
         )}
 
         <div className="picks2">
-          <Pick label="قوة الطعم" items={STRENGTHS} value={cfg.strength} onChange={(v) => setCfg({ ...cfg, strength: v })} art={(it) => <Drop color={toneColor(teaOf(r), TONE[it])} />} />
-          {hasSweet(r) && <Pick label="التحلية" items={SWEETS} value={cfg.sweet} onChange={(v) => setCfg({ ...cfg, sweet: v })} art={(it) => <Cubes n={CUBES[it]} />} />}
+          <Pick label="قوة الطعم" items={STRENGTHS} value={cfg.strength} onChange={(v) => setCfg({ ...cfg, strength: v })} art={(it) => <Thumb r={r} kind={r.vessels.bowl ? 'bowl' : 'cup'} strength={it} />} />
+          {hasSweet(r) && <Pick label="التحلية" items={SWEETS} value={cfg.sweet} onChange={(v) => setCfg({ ...cfg, sweet: v })} art={(it) => <img className="dish" src={img(`scene/dish${DISH[it]}-c`)} alt="" />} />}
         </div>
 
         {r.note && cfg.people > 1 && <p className="note"><Icon name="help" size={15} /> {r.note}</p>}
@@ -103,6 +99,17 @@ export function BrewSetup({ id, cfg: start, people }) {
   );
 }
 
+// What a friend standing next to the pot would say
+const steepLine = (state, gone, left, bowl) => bowl
+  ? { idle: 'إذا جهزت المخفقة، ابدأ.', run: 'اخفق بخفّة على شكل حرف M.', pause: 'وقّفناه لك.', ready: 'طلعت الرغوة؟ قدّمها الآن.' }[state]
+  : state === 'idle' ? 'إذا صبّيت الماء، ابدأ المؤقّت.'
+  : state === 'pause' ? 'وقّفناه لك، وبيكمّل من نفس الثانية.'
+  : state === 'ready' ? 'جاهز! هذا لون كوبك.'
+  : gone < 0.12 ? 'خذ نفس، والباقي على الشاي.'
+  : left <= 30 ? 'جهّز كوبك، باقي شوي.'
+  : gone < 0.5 ? 'اللون بدأ يطلع من الأوراق.'
+  : 'صار له ريحة. باقي أقل من النص.';
+
 export function Brew({ id, cfg: cfgIn, step: startStep = -1 }) {
   const { s, d, pop, recipe, toast } = useApp();
   const r = recipe(id);
@@ -112,32 +119,41 @@ export function Brew({ id, cfg: cfgIn, step: startStep = -1 }) {
   const [done, setDone] = useState(false);
   const [checked, setChecked] = useState([]);
   const st = i >= 0 ? sc.steps[i] : null;
-  const [left, setLeft] = useState(st?.seconds || 0);
-  const [running, setRunning] = useState(false);
+  const saved = s.continue?.recipe === id && s.continue.step === startStep ? s.continue : null;
+  const total = st?.seconds || 0;
+  const [endsAt, setEndsAt] = useState(saved?.endsAt || null);
+  const [left, setLeft] = useState(() => (saved?.endsAt ? Math.max(0, Math.ceil((saved.endsAt - Date.now()) / 1000)) : saved?.left ?? total));
+  const running = endsAt != null;
+  const save = (step, patch) => d({ type: 'progress', recipe: id, step, cfg, ...patch });
+  const go = (n) => { setI(n); setEndsAt(null); setLeft(sc.steps[n]?.seconds || 0); if (n >= 0) save(n); };
+  const start = () => { const from = left || total, e = Date.now() + from * 1000; setLeft(from); setEndsAt(e); save(i, { endsAt: e }); };
+  const pause = () => { setEndsAt(null); save(i, { left }); };
+  const again = () => { setEndsAt(null); setLeft(total); save(i); };
   useEffect(() => {
-    setLeft(sc.steps[i]?.seconds || 0);
-    setRunning(false);
-    if (i >= 0) d({ type: 'progress', recipe: id, step: i, cfg });
-  }, [i]); // eslint-disable-line
-  useEffect(() => {
-    if (!running) return;
-    if (left <= 0) {
-      setRunning(false);
-      navigator.vibrate?.([200, 100, 200]);
-      if (s.sound) chime();
-      toast('خلص وقت النقع');
-      return;
-    }
-    const t = setTimeout(() => setLeft((x) => x - 1), 1000);
-    return () => clearTimeout(t);
-  }, [running, left]); // eslint-disable-line
+    if (!endsAt) return;
+    let lock, over = false;
+    navigator.wakeLock?.request('screen').then((l) => { if (over) l.release(); else lock = l; }).catch(() => {});
+    const tick = () => {
+      const l = Math.max(0, Math.ceil((endsAt - Date.now()) / 1000));
+      setLeft(l);
+      if (l === 0) {
+        setEndsAt(null);
+        save(i, { left: 0 });
+        navigator.vibrate?.([200, 100, 200]);
+        if (s.sound) chime();
+      }
+    };
+    const t = setInterval(tick, 250);
+    tick();
+    return () => { over = true; clearInterval(t); lock?.release?.().catch(() => {}); };
+  }, [endsAt]); // eslint-disable-line
 
   if (done) return <BrewDone r={r} cfg={cfg} />;
 
-  const total = st?.seconds || 0;
-  const pct = total ? left / total : 0;
+  const gone = total ? 1 - left / total : 0;
+  const state = !total ? 'plain' : running ? 'run' : left === 0 ? 'ready' : left === total ? 'idle' : 'pause';
   const count = sc.steps.length;
-  const next = () => (i < count - 1 ? setI(i + 1) : setDone(true));
+  const next = () => (i < count - 1 ? go(i + 1) : setDone(true));
   return (
     <div className="screen bg-plain">
       <StatusBar />
@@ -146,7 +162,7 @@ export function Brew({ id, cfg: cfgIn, step: startStep = -1 }) {
           start={<span className="muted strong">{i < 0 ? 'التجهيز' : `الخطوة ${i + 1} من ${count}`}</span>}
           end={<><Glass icon={s.sound ? 'speaker' : 'mute'} label={s.sound ? 'كتم صوت المؤقّت' : 'تشغيل صوت المؤقّت'} onClick={() => d({ type: 'sound' })} /><Glass icon="xmark" label="إغلاق" onClick={pop} /></>}
         />
-        <div className="seg-progress"><i className="on" />{sc.steps.map((_, k) => <i key={k} className={k <= i ? 'on' : ''} />)}</div>
+        <div className="seg-progress">{sc.steps.map((_, k) => <i key={k} className={k <= i ? 'on' : ''} />)}</div>
         <p className="cfg-line"><Icon name="people" size={15} /> {cfgSummary(r, cfg)}</p>
 
         {i < 0 ? (
@@ -175,19 +191,13 @@ export function Brew({ id, cfg: cfgIn, step: startStep = -1 }) {
             </div>
             {total ? (
               <div className="timer">
-                <div className="steep-glass"><Vessel kind={kindOf(cfg.vessel)} tea={teaOf(r)} tone={left === total ? 0.04 : Math.max(0.06, 1 - pct)} level={0.86} leaves live={running} steam={kindOf(cfg.vessel) !== 'pot'} size={{ cup: 206, pot: 162, bowl: 184 }[kindOf(cfg.vessel)]} /></div>
-                <div className="timer-side">
-                <div className="timer-text" role="timer" aria-live="off"><b>{mmss(left)}</b><small>{left === 0 ? 'جاهز' : `من ${mmss(total)}`}</small></div>
-                <div className="timer-ctl">
-                  <Btn kind="tinted" size="md" icon={running ? 'pause' : 'play'} onClick={() => { if (left === 0) setLeft(total); setRunning(!running); }}>{running ? 'إيقاف مؤقت' : left === total ? 'ابدأ المؤقّت' : left === 0 ? 'من جديد' : 'استئناف'}</Btn>
-                  <Btn kind="gray" size="md" icon="reset" onClick={() => { setRunning(false); setLeft(total); }}>إعادة</Btn>
+                <Scene name={{ pot: 'tpot0', cup: 'tcup0', bowl: 'bowls1' }[kindOf(cfg.vessel)]} crop={ZOOM} {...teaOf(r)} milk={null} k={(0.02 + 0.98 * gone) * TONE[cfg.strength]} steep={state !== 'ready' && gone < 1} live={running} />
+                <div className="timer-row">
+                  <div className="timer-text" role="timer" aria-live="off"><b>{mmss(left)}</b><small>من {mmss(total)}</small></div>
+                  <p className="timer-say" aria-live="polite">{steepLine(state, gone, left, cfg.vessel === 'bowl')}</p>
+                  {(state === 'run' || state === 'pause') && <Glass icon="reset" label="إعادة المؤقّت من البداية" onClick={again} />}
                 </div>
-                {left > 0 && <button className="link small" onClick={() => { setLeft(0); setRunning(true); }}>تخطَّ المؤقّت</button>}
-                </div>
-                <div className="tone-scale" aria-hidden="true">
-                  <span className="tone-bar" style={{ background: `linear-gradient(to left, ${[0, 0.18, 0.5, 1].map((t) => toneColor(teaOf(r), t)).join(', ')})` }}><i style={{ right: `${(1 - pct) * 100}%`, background: toneColor(teaOf(r), 1 - pct) }} /></span>
-                  <small>ماء</small><small>لون كوبك إذا جهز</small>
-                </div>
+                <div className="tone-scale" aria-hidden="true"><i style={{ width: `${gone * 100}%` }} /></div>
               </div>
             ) : (
               <div className="brew-photo"><img src={r.ingPhoto} alt="" /></div>
@@ -196,8 +206,14 @@ export function Brew({ id, cfg: cfgIn, step: startStep = -1 }) {
         )}
       </div>
       <div className="brew-nav">
-        <Btn block onClick={next}>{i < 0 ? 'جاهز، نبدأ' : i < count - 1 ? 'الخطوة التالية' : 'انتهيت'}</Btn>
-        <Btn kind="gray" onClick={() => setI(Math.max(-1, i - 1))} disabled={i < 0}>السابقة</Btn>
+        <button className="nav-back" onClick={() => go(Math.max(-1, i - 1))} disabled={i < 0} aria-label="الخطوة السابقة"><Icon name="back" size={22} /></button>
+        {state === 'idle' || state === 'pause' ? (
+          <><Btn kind="gray" onClick={next}>تخطَّ</Btn><Btn block icon="play" onClick={start}>{state === 'idle' ? 'ابدأ المؤقّت' : 'كمّل المؤقّت'}</Btn></>
+        ) : state === 'run' ? (
+          <><Btn kind="gray" onClick={next}>تخطَّ</Btn><Btn kind="tinted" block icon="pause" onClick={pause}>إيقاف مؤقت</Btn></>
+        ) : (
+          <Btn block onClick={next}>{i < 0 ? 'جاهز، نبدأ' : i < count - 1 ? 'الخطوة التالية' : 'انتهيت'}</Btn>
+        )}
       </div>
     </div>
   );
@@ -233,6 +249,7 @@ const recipesText = (n) => (n === 1 ? 'وصفة وحدة' : n === 2 ? 'وصفت�
 const shortDate = (t) => new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn', { day: 'numeric', month: 'short' }).format(new Date(t));
 
 // Every brewed cup stands on a shelf in its own colour
+const SHELF = { cup: 'shelf1', pot: 'shelf2', bowl: 'shelf3' };
 function CupShelf({ entries, onOpen }) {
   const PER = 4;
   const last = entries.slice(0, 8);
@@ -244,15 +261,15 @@ function CupShelf({ entries, onOpen }) {
           <div className="shelf-cups">
             {Array.from({ length: PER }).map((_, i) => {
               const e = row[i];
-              if (!e) return <span key={i} className="shelf-empty"><Vessel level={0.001} tone={0} size={78} /></span>;
+              const crop = [(PER - 1 - i) / PER, 0, 1 / PER, 0.83];
+              if (!e) return <Scene key={i} name="shelf0" crop={crop} />;
               return (
                 <button key={e.id} onClick={() => onOpen(e)} aria-label={`${e.r.title}، ${shortDate(e.at)}. حضّرها ثاني`}>
-                  <Vessel kind={kindOf(e.cfg.vessel)} {...serveLook(e.r)} tone={TONE[e.cfg.strength]} size={78} />
+                  <Scene name={SHELF[kindOf(e.cfg.vessel)]} crop={crop} {...teaOf(e.r)} k={TONE[e.cfg.strength]} />
                 </button>
               );
             })}
           </div>
-          <div className="shelf-board" />
           <div className="shelf-tags">{Array.from({ length: PER }).map((_, i) => <small key={i}>{row[i] ? shortDate(row[i].at) : i === row.length ? 'كوبك الجاي' : ''}</small>)}</div>
         </div>
       ))}

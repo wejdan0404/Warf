@@ -83,7 +83,9 @@ function reducer(s, a) {
     case 'sheet':
       return { ...s, sheet: a.sheet };
     case 'toast':
-      return { ...s, toast: a.toast ? { text: a.toast, id: Date.now() } : null };
+      return { ...s, toast: a.toast ? { text: a.toast, undo: a.undo, id: Date.now() } : null };
+    case 'restore':
+      return { ...s, ...a.patch, toast: null };
     case 'save':
       return { ...s, saved: toggle(s.saved, a.id) };
     case 'like':
@@ -125,7 +127,7 @@ function reducer(s, a) {
     case 'brewDone':
       return { ...s, points: s.points + 10, continue: null, log: [{ id: 'l' + Date.now(), at: Date.now(), ...a.entry }, ...s.log] };
     case 'progress':
-      return { ...s, continue: { recipe: a.recipe, step: a.step, cfg: a.cfg } };
+      return { ...s, continue: { recipe: a.recipe, step: a.step, cfg: a.cfg, endsAt: a.endsAt || null, left: a.left ?? null } };
     case 'notif':
       return { ...s, notifOn: !s.notifOn };
     case 'prefs':
@@ -190,7 +192,7 @@ export function StoreProvider({ children }) {
   useEffect(() => {
     if (!state.toast) return;
     clearTimeout(timer.current);
-    timer.current = setTimeout(() => dispatch({ type: 'toast', toast: null }), 2200);
+    timer.current = setTimeout(() => dispatch({ type: 'toast', toast: null }), state.toast.undo ? 6000 : 2600);
   }, [state.toast]);
   const api = {
     s: state,
@@ -198,7 +200,7 @@ export function StoreProvider({ children }) {
     push: (name, params = {}) => dispatch({ type: 'push', route: { name, params } }),
     replace: (name, params = {}) => dispatch({ type: 'replace', route: { name, params } }),
     pop: () => dispatch({ type: 'pop' }),
-    toast: (t) => dispatch({ type: 'toast', toast: t }),
+    toast: (t, undo) => dispatch({ type: 'toast', toast: t, undo }),
     sheet: (sheet) => dispatch({ type: 'sheet', sheet }),
     recipe: (id) => findRecipe(id, state.blends),
   };
