@@ -141,11 +141,13 @@ export function Cart() {
               {t.lines.map(({ p, q }) => (
                 <div className="cart-line" key={p.id}>
                   <img src={p.photo} alt="" />
-                  <span className="cl-main"><strong>{p.title}</strong><small><Icon name="star" size={11} className="star-i" /> {p.rating} · {p.sub}</small><b>{sar(p.price * q)}</b>{p.stock <= 5 && <em className="low" data-p="21 · التأطير بالخسارة">باقي {p.stock} فقط في المخزون</em>}</span>
-                  <span className="cl-ctl">
-                    <Stepper value={q} min={0} onChange={(v) => d({ type: 'cart', id: p.id, delta: v - q })} />
-                    <button className="link danger small" onClick={() => d({ type: 'cartRemove', id: p.id })}><Icon name="trash" size={15} /> حذف</button>
+                  <span className="cl-main">
+                    <strong>{p.title}</strong>
+                    <small><Icon name="star" size={11} className="star-i" /> {p.rating} · {p.sub}</small>
+                    {p.stock <= 5 && <em className="low" data-p="21 · التأطير بالخسارة">باقي {p.stock} فقط في المخزون</em>}
+                    <span className="cl-foot"><b>{sar(p.price * q)}</b><Stepper value={q} min={0} onChange={(v) => d({ type: 'cart', id: p.id, delta: v - q })} /></span>
                   </span>
+                  <button className="cl-del" aria-label={`حذف ${p.title}`} onClick={() => d({ type: 'cartRemove', id: p.id })}><Icon name="trash" size={17} /></button>
                 </div>
               ))}
             </div>
@@ -324,22 +326,27 @@ export function useNow(ms = 1000) {
   return n;
 }
 
+const STOPS = [0, 33.33, 66.66, 100];
+const ROAD = 'M284 88 C 240 88, 244 40, 200 40 S 164 88, 120 88 S 80 40, 36 40';
+const ROAD_PTS = [[284, 88], [200, 40], [120, 88], [36, 40]];
+const minutesText = (n) => (n === 1 ? 'دقيقة' : n === 2 ? 'دقيقتين' : n <= 10 ? `${n} دقائق` : `${n} دقيقة`);
+
 export function OrderTrack({ id }) {
   const { s, d, push, toast } = useApp();
   const now = useNow();
   const o = s.orders.find((x) => x.id === id);
   const pathRef = useRef(null);
-  const [pt, setPt] = useState({ x: 292, y: 92 });
+  const [pt, setPt] = useState({ x: 284, y: 88 });
   const st = o ? stageOf(o, now) : 0;
   useLayoutEffect(() => {
     const el = pathRef.current;
     if (!el) return;
-    const q = el.getPointAtLength((el.getTotalLength() * [8, 30, 68, 100][st]) / 100);
+    const q = el.getPointAtLength((el.getTotalLength() * STOPS[st]) / 100);
     setPt({ x: q.x, y: q.y });
   }, [st]);
   if (!o) return null;
   const left = Math.max(0, Math.ceil((o.at + 3 * STAGE_MS - now) / 1000));
-  const eta = st >= 3 ? 'وصل طلبك' : st === 2 ? `يوصل خلال ${Math.max(1, Math.ceil(left / 10))} دقائق` : 'يوصل اليوم بين 6 و9 مساءً';
+  const eta = st >= 3 ? 'وصل طلبك' : st === 2 ? `يوصل خلال ${minutesText(Math.max(1, Math.ceil(left / 10)))}` : 'يوصل اليوم بين 6 و9 مساءً';
   const lines = (o.lines || []).map(([pid, q]) => ({ p: productById(pid), q })).filter((l) => l.p);
   return (
     <div className="screen">
@@ -347,25 +354,24 @@ export function OrderTrack({ id }) {
       <div className="content">
         <Toolbar title={`طلب رقم ${o.id}`} end={<BackButton />} />
         <div className="track-card card">
-          <div className="route-wrap">
-          <svg className="route" width="320" height="120" viewBox="0 0 320 120" aria-hidden="true">
-            <path ref={pathRef} d="M292 92 C 230 92, 230 28, 160 28 S 90 92, 28 92" className="route-bg" />
-            <path d="M292 92 C 230 92, 230 28, 160 28 S 90 92, 28 92" className="route-fg" pathLength="100" strokeDasharray="100" strokeDashoffset={100 - [8, 30, 68, 100][st]} />
-            <circle cx="292" cy="92" r="8" className="route-dot" />
-            <circle cx="28" cy="92" r="10" className={`route-home ${st >= 3 ? 'on' : ''}`} />
-          </svg>
-          <span className="track-truck" style={{ transform: `translate(${pt.x}px, ${pt.y}px)` }}><Icon name={st >= 3 ? 'check' : 'truck'} size={18} /></span>
-          </div>
           <div className="track-text"><small>{ORDER_STAGES[st]}</small><strong>{eta}</strong></div>
+          <div className="route-wrap">
+            <svg className="route" width="320" height="128" viewBox="0 0 320 128" aria-hidden="true">
+              <path ref={pathRef} d={ROAD} className="route-bg" />
+              <path d={ROAD} className="route-fg" pathLength="100" strokeDasharray="100" strokeDashoffset={100 - STOPS[st]} />
+              {ROAD_PTS.map(([x, y], k) => <circle key={k} cx={x} cy={y} r="8" className={`route-stop ${k <= st ? 'on' : ''}`} />)}
+            </svg>
+            <span className="track-parcel" style={{ transform: `translate(${pt.x}px, ${pt.y}px)` }}>
+              {lines[0] && <img src={lines[0].p.photo} alt="" />}
+              <i><Icon name={st >= 3 ? 'check' : st === 2 ? 'truck' : 'bag'} size={13} /></i>
+            </span>
+          </div>
+          <ol className="track-stops">
+            {ORDER_STAGES.map((name, k) => (
+              <li key={name} className={k < st ? 'done' : k === st ? 'now' : ''} aria-current={k === st ? 'step' : undefined}><strong>{name}</strong><small>{k <= st ? hhmm(o.at + k * STAGE_MS) : ''}</small></li>
+            ))}
+          </ol>
         </div>
-        <ol className="timeline">
-          {ORDER_STAGES.map((name, k) => (
-            <li key={name} className={k < st ? 'done' : k === st ? 'now' : ''}>
-              <span className="tl-dot">{k < st || st === 3 ? <Icon name="check" size={13} /> : null}</span>
-              <span className="tl-main"><strong>{name}</strong>{k <= st && <small>{hhmm(o.at + k * STAGE_MS)}</small>}</span>
-            </li>
-          ))}
-        </ol>
         <h3 className="group-label">المنتجات · {o.items}</h3>
         <div className="group">
           {lines.map(({ p, q }) => <Row key={p.id} title={p.title} sub={`${q} × ${sar(p.price)}`} value={sar(p.price * q)} onClick={() => d({ type: 'goTab', tab: 'store', route: { name: 'product', params: { id: p.id } } })} />)}

@@ -206,12 +206,11 @@ export function Chip({ children, icon, tone }) {
   return <span className={`chip ${tone || ''}`}>{icon && <Icon name={icon} size={14} />}{children}</span>;
 }
 
-export function Choice({ icon, title, sub, on, onClick }) {
+export function Choice({ icon, art, title, sub, on, onClick }) {
   return (
-    <button className={`choice ${on ? 'on' : ''}`} role="radio" aria-checked={on} onClick={onClick}>
-      {icon && <Icon name={icon} size={28} />}
-      <strong>{title}</strong>
-      {sub && <small>{sub}</small>}
+    <button className={`choice ${art ? 'with-art' : ''} ${on ? 'on' : ''}`} role="radio" aria-checked={on} onClick={onClick}>
+      {art || (icon && <Icon name={icon} size={28} />)}
+      {art ? <span className="choice-text"><strong>{title}</strong>{sub && <small>{sub}</small>}</span> : <><strong>{title}</strong>{sub && <small>{sub}</small>}</>}
     </button>
   );
 }

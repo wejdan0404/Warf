@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { challengeProgress, useApp } from '../store.jsx';
-import { CHALLENGE, PLACES, RECIPES, SLOGAN, productForRecipe, recommend, sar } from '../data.js';
+import { CHALLENGE, PLACES, RECIPES, SLOGAN, img, productForRecipe, recommend, sar } from '../data.js';
 import { cupsText, defaultCfg, peopleText, scale } from '../brew.js';
-import { BackButton, Btn, BottomBar, Empty, Stars, Glass, Logo, LargeTitle, Photo, Pills, Row, SearchField, SectionHead, Segmented, StatusBar, StepText, Stepper, Toolbar } from '../ui.jsx';
+import { Avatar, BackButton, Btn, BottomBar, Empty, Stars, Glass, Logo, LargeTitle, Photo, Pills, Row, SearchField, SectionHead, Segmented, StatusBar, StepText, Stepper, Toolbar } from '../ui.jsx';
 import Icon from '../Icon.jsx';
 
 const today = () => new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date());
@@ -22,10 +22,21 @@ export function Home() {
         <LargeTitle title="اليوم" eyebrow={today()} />
         <p className="slogan-line" data-p="5 · تأطير الشعار"><Icon name="leaf" size={15} /> {SLOGAN}</p>
         <nav className="services" data-p="7 · المسار المركزي" aria-label="خدمات ورف">
-          {[['book', 'الوصفات', () => d({ type: 'goTab', tab: 'recipes' })], ['people', 'المجتمع', () => d({ type: 'goTab', tab: 'community' })], ['bag', 'المتجر', () => d({ type: 'goTab', tab: 'store' })], ['mappin', 'أماكن', () => push('places')]].map(([ic, l, fn]) => (
-            <button key={l} onClick={fn}><span><Icon name={ic} size={22} /></span>{l}</button>
+          {[['book', 'الوصفات', 'mint', () => d({ type: 'goTab', tab: 'recipes' })], ['people', 'المجتمع', 'post-majlis', () => d({ type: 'goTab', tab: 'community' })], ['bag', 'المتجر', 'p-teapot', () => d({ type: 'goTab', tab: 'store' })], ['mappin', 'أماكن', 'post-balcony', () => push('places')]].map(([ic, l, ph, fn]) => (
+            <button key={l} onClick={fn}><span className="sv-photo"><img src={img(ph)} alt="" /><i><Icon name={ic} size={15} /></i></span>{l}</button>
           ))}
         </nav>
+        {cont && (
+            <button className="continue-card card" onClick={() => push('brew', { id: cont.id, step: s.continue.step, cfg: s.continue.cfg })}>
+              <img src={cont.photo} alt="" />
+              <span className="cc-main">
+                <em>تابع من حيث وقفت</em><strong>{cont.title}</strong>
+                <small>الخطوة {s.continue.step + 1} من {cont.steps.length}{s.continue.cfg ? ` · ${peopleText(s.continue.cfg.people)}` : ''}</small>
+                <span className="progress"><i style={{ width: `${((s.continue.step + 1) / cont.steps.length) * 100}%` }} /></span>
+              </span>
+              <span className="play-dot"><Icon name="play" size={18} /></span>
+            </button>
+        )}
         <button className="today-card" onClick={() => push('recipe', { id: hero.id })} data-p="6 · التحقق الاجتماعي + الندرة">
           <img src={hero.photo} alt="" />
           <span className="today-scrim" />
@@ -35,20 +46,6 @@ export function Home() {
             <em>جرّبها {hero.tries.toLocaleString('en')} شخص هذا الأسبوع · {hero.minutes} دقائق</em>
           </span>
         </button>
-        {cont && (
-          <>
-            <SectionHead title="تابع من حيث وقفت" />
-            <button className="continue-card card" onClick={() => push('brew', { id: cont.id, step: s.continue.step, cfg: s.continue.cfg })}>
-              <img src={cont.photo} alt="" />
-              <span className="cc-main">
-                <strong>{cont.title}</strong>
-                <small>الخطوة {s.continue.step + 1} من {cont.steps.length}{s.continue.cfg ? ` · ${peopleText(s.continue.cfg.people)}` : ''}</small>
-                <span className="progress"><i style={{ width: `${((s.continue.step + 1) / cont.steps.length) * 100}%` }} /></span>
-              </span>
-              <span className="play-dot"><Icon name="play" size={18} /></span>
-            </button>
-          </>
-        )}
 
         {s.prefs && picks.length ? (
           <>
@@ -189,8 +186,13 @@ export function RecipeDetail({ id }) {
           <p>{r.custom ? 'خلطتك الخاصة' : `وصفة من ${r.author} · مجتمع ورف`}</p>
           {r.rating && <span className="rating" data-p="11 · التحقق الاجتماعي"><Stars value={r.rating} /><small>{r.rating} · جرّبها {r.tries.toLocaleString('en')} شخص</small></span>}
         </header>
-        {r.story && <blockquote className="story" data-p="9 · السرد القصصي"><Icon name="bubble" size={16} /><p>{r.story}<cite>— {r.author}</cite></p></blockquote>}
-        <p className="info-pill"><span>{r.minutes} د</span><span>{r.temp}°</span><span>{r.level}</span></p>
+        <RecipeDials r={r} />
+        {r.story && (
+          <details className="story" data-p="9 · السرد القصصي">
+            <summary><Avatar name={r.author} size={30} /><span>حكاية الوصفة</span><Icon name="chev" size={16} className="story-chev" /></summary>
+            <p>{r.story}</p>
+          </details>
+        )}
         <Segmented tabs label="محتوى الوصفة" items={['المكونات', 'الخطوات', 'الفيديو']} value={tab} onChange={setTab} />
         {tab !== 'الفيديو' && (
           <div className="serves-row">
@@ -225,6 +227,28 @@ export function RecipeDetail({ id }) {
         {r.custom && <Btn kind="plain" onClick={() => { d({ type: 'blendDelete', id: r.id }); pop(); toast('حذفنا الخلطة'); }}>حذف الخلطة</Btn>}
       </div>
       <BottomBar><Btn block onClick={() => push('setup', { id, people })} icon="timer">ابدأ التحضير</Btn></BottomBar>
+    </div>
+  );
+}
+
+// Time, heat and difficulty as three dials instead of a text pill
+function RecipeDials({ r }) {
+  const C = 2 * Math.PI * 19;
+  const lvl = r.level === 'سهلة' ? 1 : r.level === 'متوسطة' ? 2 : 3;
+  return (
+    <div className="dials">
+      <div>
+        <svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true"><circle cx="24" cy="24" r="19" className="dl-bg" /><circle cx="24" cy="24" r="19" className="dl-fg" strokeDasharray={C} strokeDashoffset={C * (1 - Math.min(1, r.minutes / 20))} transform="rotate(-90 24 24)" /><path d="M24 15v9l6 4" className="dl-hand" /></svg>
+        <b>{r.minutes} د</b><small>من البداية للكوب</small>
+      </div>
+      <div>
+        <svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true"><rect x="19" y="4" width="10" height="30" rx="5" className="th-bg" /><circle cx="24" cy="37" r="8" className="th-hot" /><rect x="21.5" y={32 - (r.temp - 60) * 0.62} width="5" height={(r.temp - 60) * 0.62 + 4} rx="2.5" className="th-hot" /></svg>
+        <b>{r.temp}°</b><small>حرارة الماء</small>
+      </div>
+      <div>
+        <span className="dl-leaves">{[1, 2, 3].map((k) => <Icon key={k} name="leaf" size={22} className={k <= lvl ? 'on' : ''} />)}</span>
+        <b>{r.level}</b><small>مستوى الوصفة</small>
+      </div>
     </div>
   );
 }

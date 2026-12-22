@@ -216,7 +216,7 @@ export const RECIPES = [
 ];
 
 export const PRODUCTS = [
-  { id: 'p-rose', cat: 'شاي', title: 'شاي أسود بالورد', sub: 'أوراق سائبة · 100 غ', price: 35, photo: img('rose'), reviews: 214, rating: 4.7, recipe: 'rose', temp: '95 درجة', steep: '3 دقائق', serve: 'ساخن', desc: 'شاي أسود مخلوط ببتلات الورد المجففة، بنكهة زهرية خفيفة تناسب الضيافة.' },
+  { id: 'p-rose', cat: 'شاي', title: 'شاي أسود بالورد', sub: 'أوراق سائبة · 100\u00a0غ', price: 35, photo: img('rose'), reviews: 214, rating: 4.7, recipe: 'rose', temp: '95 درجة', steep: '3 دقائق', serve: 'ساخن', desc: 'شاي أسود مخلوط ببتلات الورد المجففة، بنكهة زهرية خفيفة تناسب الضيافة.' },
   { id: 'p-blackcurrant', cat: 'أعشاب', title: 'منقوع التوت الأسود', sub: 'أكياس شاي عشبية', price: 40, photo: img('blackcurrant'), reviews: 800, rating: 4.8, recipe: 'blackcurrant', temp: '95 درجة', steep: '5 دقائق', serve: 'ساخن أو مثلّج', desc: 'منقوع عشبي من الكركديه وأوراق التوت الأسود والتفاح وثمر الورد، بنكهة فاكهية حامضة قليلاً.' },
   { id: 'p-herbs', cat: 'أعشاب', title: 'علبة أعشاب منزلية', sub: 'بابونج · ورد · نعناع', price: 55, photo: img('jars'), reviews: 96, rating: 4.5, recipe: 'jars', temp: '100 درجة', steep: '7 دقائق', serve: 'ساخن', desc: 'ثلاث برطمانات صغيرة لتجهيز خلطتك الخاصة في البيت.' },
   { id: 'p-matcha', cat: 'شاي', title: 'ماتشا للتحضير', sub: 'مسحوق · 30 غ', price: 65, photo: img('matcha'), reviews: 132, rating: 4.6, recipe: 'matcha', temp: '80 درجة', steep: 'بدون نقع', serve: 'ساخن أو لاتيه', desc: 'ماتشا ناعمة للتحضير التقليدي بالمخفقة أو لعمل اللاتيه.' },
@@ -414,6 +414,17 @@ export const sar = (n) => `${Number(n).toFixed(n % 1 ? 2 : 0)} ر.س`;
 export const productById = (id) => PRODUCTS.find((p) => p.id === id);
 export const findRecipe = (id, blends = []) => RECIPES.find((r) => r.id === id) || blends.find((r) => r.id === id);
 export const recipeById = (id) => RECIPES.find((r) => r.id === id);
+
+// Liquid colours per recipe: [first minute, fully steeped]. Drives the glass in setup, timer and journal.
+const TEA = {
+  butterfly: ['#9db4ee', '#2a2f9e'], rose: ['#e9b06a', '#9c3a1c'], matcha: ['#b9cf7e', '#6f9a35'],
+  blackcurrant: ['#e58aa6', '#7d1238'], jars: ['#f3df9a', '#d49a2e'], karak: ['#d9a06a', '#a9632f'],
+  mint: ['#e8e8a6', '#a9a63a'], ginger: ['#f6e6a6', '#dfae3c'], hibiscus: ['#ee7f8d', '#b0122f'],
+};
+const BLEND_TEA = [['matcha', 'mint'], ['jars', 'jars'], ['rose', 'rose']];
+export const teaOf = (r) => TEA[r.id] || TEA[(BLEND_TEA.find(([k]) => r.photo?.includes(k)) || [0, 'rose'])[1]];
+// How the finished drink looks in the glass
+export const serveLook = (r) => ({ tea: teaOf(r), ice: r.type === 'مثلّج' ? 4 : 0, milk: r.id === 'butterfly', steam: r.type !== 'مثلّج' });
 export const productForRecipe = (id) => PRODUCTS.find((p) => p.recipe === id);
 
 /* ---------- Persuasion content (from the Persuasive Techniques course) ---------- */
