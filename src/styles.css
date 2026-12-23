@@ -597,7 +597,7 @@ button.rating { align-self: flex-start; }
 
 /* Search */
 .search-top { display: flex; align-items: center; gap: 4px; margin-top: 8px; }
-.search.grow { flex: 1; }
+.search.grow { flex: 1; min-width: 0; }
 .chips-wrap { display: flex; flex-wrap: wrap; gap: 8px; }
 .res-row { display: flex; align-items: center; gap: 12px; padding: 10px 16px; width: 100%; text-align: right; position: relative; }
 .res-row + .res-row::before { content: ''; position: absolute; top: 0; left: 16px; right: 76px; height: 0.5px; background: var(--sep); }
