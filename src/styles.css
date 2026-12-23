@@ -95,7 +95,8 @@ img { display: block; }
   .device { width: 100%; height: 100%; border-radius: 0; box-shadow: none; }
   .viewport { border-radius: 0; }
   .statusbar, .home-indicator { display: none !important; }
-  .content, .ob-content { padding-top: env(safe-area-inset-top) !important; }
+  .content { padding-top: calc(env(safe-area-inset-top) + 8px) !important; }
+  .ob-content { padding-top: env(safe-area-inset-top) !important; }
   .float-toolbar { top: calc(env(safe-area-inset-top) + 8px) !important; }
 }
 
@@ -935,7 +936,7 @@ button.post-who { text-align: right; }
 
 /* Undo instead of a lost item */
 .toast { background: #20281b; color: #fff; box-shadow: var(--shadow); }
-.toast.has-undo { display: flex; align-items: center; gap: 14px; padding: 4px 18px 4px 6px; animation-duration: 6s; }
+.toast.has-undo { display: flex; align-items: center; gap: 14px; padding: 4px 18px 4px 6px; animation-duration: 10s; bottom: 122px; }
 .toast button { min-height: 44px; padding: 0 14px; border-radius: 999px; font-weight: 700; color: #cfe3c6; }
 
 /* A photo, wherever the glass appears */
@@ -947,7 +948,7 @@ button.post-who { text-align: right; }
 /* Home: shortcuts as photos, edge to edge with the page margins */
 .services { gap: 12px; }
 .services button { gap: 8px; min-width: 0; }
-.services button .sv-photo { position: relative; width: 100%; height: 80px; border-radius: 22px; border: 0 !important; background: var(--f3); box-shadow: var(--raise); }
+.services button .sv-photo { display: block; position: relative; width: 100%; height: 80px; border-radius: 22px; border: 0 !important; background: var(--f3); box-shadow: var(--raise); }
 .sv-photo img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
 .sv-photo i { position: absolute; bottom: 6px; left: 6px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--g-bg-2); color: var(--accent); }
 .continue-card { padding: 12px; box-shadow: var(--raise); text-align: right; }

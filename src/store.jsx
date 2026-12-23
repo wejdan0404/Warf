@@ -192,7 +192,7 @@ export function StoreProvider({ children }) {
   useEffect(() => {
     if (!state.toast) return;
     clearTimeout(timer.current);
-    timer.current = setTimeout(() => dispatch({ type: 'toast', toast: null }), state.toast.undo ? 6000 : 2600);
+    timer.current = setTimeout(() => dispatch({ type: 'toast', toast: null }), state.toast.undo ? 10000 : 2600);
   }, [state.toast]);
   const api = {
     s: state,

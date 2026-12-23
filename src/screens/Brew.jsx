@@ -44,9 +44,12 @@ function Pick({ label, items, value, onChange, art }) {
 }
 
 export function BrewSetup({ id, cfg: start, people }) {
-  const { recipe, push } = useApp();
+  const { s, recipe, push } = useApp();
   const r = recipe(id);
-  const [cfg, setCfg] = useState(() => start || defaultCfg(r, people));
+  // A brew left half way keeps its own choices, and its timer
+  const kept = !start && s.continue?.recipe === id && (!people || people === 1 || people === s.continue.cfg?.people) ? s.continue : null;
+  const [cfg, setCfg] = useState(() => start || kept?.cfg || defaultCfg(r, people));
+  const resume = kept?.cfg && kept.step >= 0 && JSON.stringify(cfg) === JSON.stringify(kept.cfg);
   const set = (patch) => setCfg((c) => {
     const n = { ...c, ...patch };
     if (patch.people && r.vessels.pot && !start) n.vessel = patch.people >= 3 ? 'pot' : c.vessel;
@@ -94,7 +97,7 @@ export function BrewSetup({ id, cfg: start, people }) {
           {sc.ingredients.map((i) => <Row key={i.k} title={i.n} value={i.text} />)}
         </Group>
       </div>
-      <BottomBar><Btn block icon="play" onClick={() => push('brew', { id, cfg })}>ابدأ التحضير</Btn></BottomBar>
+      <BottomBar><Btn block icon="play" onClick={() => push('brew', resume ? { id, cfg, step: kept.step } : { id, cfg })}>{resume ? 'كمّل من حيث وقفت' : 'ابدأ التحضير'}</Btn></BottomBar>
     </div>
   );
 }
